@@ -2,17 +2,19 @@
 import {
   Component,
   ElementRef,
-  ViewChild
+  ViewChild,
+  ChangeDetectorRef
 } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-// message structure
+// Structure of a message
 interface ChatMessage {
+  id: number;
   role: 'user' | 'assistant';
   content: string;
-  time: Date;
+  timestamp: Date;
 }
 
 @Component({
@@ -28,62 +30,68 @@ export class AppComponent {
   chatContainer!: ElementRef<HTMLDivElement>;
 
   userInput: string = '';
+
+  messages: ChatMessage[] = [];
+
   isLoading: boolean = false;
 
-  messages: ChatMessage[] = [
-    {
-      role: 'assistant',
-      content: 'Hello! How can I help you today?',
-      time: new Date()
-    }
-  ];
+  private nextMessageId = 1;
+
+  constructor(private cdr: ChangeDetectorRef) {}
 
   // Send a user message
   sendMessage(): void {
     const text = this.userInput.trim();
 
-    if (!text || this.isLoading) return;
-
-    this.messages.push({
-      role: 'user',
-      content: text,
-      time: new Date()
-    });
-
-    this.userInput = '';
-    this.isLoading = true;
-    this.scrollToBottom();
-
-    setTimeout(() => {
-      const response = this.getMockResponse(text);
-
-      this.messages.push({
-        role: 'assistant',
-        content: response,
-        time: new Date()
-      });
-
-      this.isLoading = false;
-      this.scrollToBottom();
-    }, 1000);
-  }
-
-  getMockResponse(text: string): string {
-    if (text.toLowerCase().includes('what did i ask before')) {
-      const previousMessages = this.messages.filter(
-        message => message.role === 'user'
-      );
-
-      const previous = previousMessages[
-        previousMessages.length - 2
-      ];
-
-      return previous
-        ? `Previously, you asked: "${previous.content}"`
-        : 'You have not asked another question yet.';
+    if (!text || this.isLoading) {
+      return;
     }
 
-    return `You said: "${text}". This is a demo response.`;
+    const newMessage: ChatMessage = {
+      id: this.nextMessageId++,
+      role: 'user',
+      content: text,
+      timestamp: new Date()
+    };
+
+    this.messages.push(newMessage);
+
+    // Clear the input
+    this.userInput = '';
+
+    // Update the UI and scroll down
+    this.cdr.detectChanges();
+    this.scrollToBottom();
   }
 
+  handleKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      this.sendMessage();
+    }
+  }
+
+  // Scroll to the latest message
+  scrollToBottom(): void {
+    if (this.chatContainer) {
+      const element = this.chatContainer.nativeElement;
+      element.scrollTop = element.scrollHeight;
+    }
+  }
+
+  // Clear conversation
+  clearChat(): void {
+    this.messages = [];
+    this.userInput = '';
+    this.isLoading = false;
+    this.nextMessageId = 1;
+  }
+
+  // Track messages 
+  trackByMessageId(
+    index: number,
+    message: ChatMessage
+  ): number {
+    return message.id;
+  }
 }

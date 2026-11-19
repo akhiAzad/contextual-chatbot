@@ -1,0 +1,137 @@
+
+<div class="chat-page">
+
+  <div class="chat-container">
+
+    <!-- Header -->
+    <header class="chat-header">
+
+      <div class="assistant-details">
+        <div class="assistant-avatar">
+          AI
+        </div>
+
+        <div>
+          <h2>Context AI</h2>
+          <p>AI Chat Assistant</p>
+        </div>
+      </div>
+
+      <button
+        class="new-chat-btn"
+        type="button"
+        (click)="clearChat()"
+        [disabled]="isLoading"
+      >
+        + New Chat
+      </button>
+
+    </header>
+
+    <!-- Scrollable conversation area -->
+    <main class="chat-messages" #chatContainer>
+
+      <!-- Empty conversation welcome screen -->
+      <div
+        class="welcome-screen"
+        *ngIf="messages.length === 0"
+      >
+        <div class="welcome-icon">
+          AI
+        </div>
+
+        <h1>How can I help you today?</h1>
+
+        <p>
+          Start a conversation by typing
+          a message below.
+        </p>
+      </div>
+
+      <!-- All messages -->
+      <div
+        *ngFor="
+          let message of messages;
+          trackBy: trackByMessageId
+        "
+        class="message-row"
+        [ngClass]="message.role"
+      >
+
+        <div
+          class="message-avatar"
+          *ngIf="message.role === 'assistant'"
+        >
+          AI
+        </div>
+
+        <div class="message-bubble">
+
+          <p>{{ message.content }}</p>
+
+          <span class="message-time">
+            {{ message.timestamp | date:'shortTime' }}
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- Loading indicator-->
+      <div
+        class="message-row assistant"
+        *ngIf="isLoading"
+      >
+
+        <div class="message-avatar">
+          AI
+        </div>
+
+        <div
+          class="typing-indicator"
+          role="status"
+          aria-label="Assistant is generating a response"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Message input -->
+    <footer class="chat-footer">
+
+      <div class="input-wrapper">
+
+        <textarea
+          [(ngModel)]="userInput"
+          (keydown)="handleKeydown($event)"
+          placeholder="Type your message..."
+          aria-label="Chat message"
+          rows="1"
+        ></textarea>
+
+        <button
+          type="button"
+          class="send-btn"
+          (click)="sendMessage()"
+          [disabled]="!userInput.trim() || isLoading"
+          aria-label="Send message"
+        >
+          &#8593;
+        </button>
+
+      </div>
+
+      <p class="footer-note">
+        Chatbot
+      </p>
+
+    </footer>
+
+  </div>
+
+</div>
