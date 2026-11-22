@@ -1,20 +1,13 @@
 
-import {
-  Component,
-  ElementRef,
-  ViewChild,
-  ChangeDetectorRef
-} from '@angular/core';
-
+import { Component, AfterViewChecked, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import {ChatService,ChatMessage} from './services/chat.service';
 
-// Structure of a message
-interface ChatMessage {
-  id: number;
-  role: 'user' | 'assistant';
-  content: string;
-  timestamp: Date;
+interface Conversation {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
 }
 
 @Component({
@@ -24,74 +17,193 @@ interface ChatMessage {
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
-export class AppComponent {
+export class AppComponent implements AfterViewChecked {
+  conversations: Conversation[] = [];
+  activeChatId: string | null = null;
 
-  @ViewChild('chatContainer')
-  chatContainer!: ElementRef<HTMLDivElement>;
+  userInput = '';
+  isLoading = false;
+  errorMessage = '';
+  sidebarOpen = false;
 
-  userInput: string = '';
 
-  messages: ChatMessage[] = [];
+@ViewChild('messagesContainer')
+messagesContainer?: ElementRef<HTMLDivElement>;
 
-  isLoading: boolean = false;
+private lastScrollHeight = 0;
 
-  private nextMessageId = 1;
+ngAfterViewChecked(): void {
+  const container = this.messagesContainer?.nativeElement;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  if (!container) {
+    this.lastScrollHeight = 0;
+    return;
+  }
 
-  // Send a user message
+  if (container.scrollHeight !== this.lastScrollHeight) {
+    container.scrollTop = container.scrollHeight;
+    this.lastScrollHeight = container.scrollHeight;
+  }
+}
+
+
+  constructor(private chatService: ChatService) {
+    this.loadHistory();
+  }
+
+  get activeChat(): Conversation | undefined {
+    return this.conversations.find(
+      chat => chat.id === this.activeChatId
+    );
+  }
+
+  get messages(): ChatMessage[] {
+    return this.activeChat?.messages ?? [];
+  }
+
+  newChat(): void {
+    if (this.isLoading) return;
+
+    this.activeChatId = null;
+    this.userInput = '';
+    this.errorMessage = '';
+    this.sidebarOpen = false;
+  }
+
+openChat(chat: Conversation): void {
+  if (this.isLoading) return;
+
+  this.activeChatId = chat.id;
+  this.errorMessage = '';
+  this.sidebarOpen = false;
+
+  this.lastScrollHeight = 0;
+  this.saveHistory();
+}
+
+  formatTime(timestamp?: string): string {
+  if (!timestamp) return '';
+
+  const date = new Date(timestamp);
+
+  if (isNaN(date.getTime())) return '';
+
+  return date.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+}
+
   sendMessage(): void {
     const text = this.userInput.trim();
 
-    if (!text || this.isLoading) {
-      return;
+    if (!text || this.isLoading) return;
+
+    if (!this.activeChat) {
+      const chat: Conversation = {
+        id: crypto.randomUUID(),
+        title: text.slice(0, 35),
+        messages: []
+      };
+
+      this.conversations.unshift(chat);
+      this.activeChatId = chat.id;
     }
 
-    const newMessage: ChatMessage = {
-      id: this.nextMessageId++,
-      role: 'user',
-      content: text,
-      timestamp: new Date()
-    };
+    const chat = this.activeChat!;
 
-    this.messages.push(newMessage);
+  chat.messages.push({
+  role: 'user',
+  content: text,
+  timestamp: new Date().toISOString()
+});
 
-    // Clear the input
     this.userInput = '';
+    this.errorMessage = '';
+    this.isLoading = true;
 
-    // Update the UI and scroll down
-    this.cdr.detectChanges();
-    this.scrollToBottom();
+    this.saveHistory();
+
+    this.chatService.sendMessage([...chat.messages])
+      .subscribe({
+      next: response => {
+  chat.messages.push({
+    role: 'assistant',
+    content: response.message.content,
+    timestamp: new Date().toISOString()
+  });
+
+  this.isLoading = false;
+  this.saveHistory();
+},
+
+        error: error => {
+          console.error('Ollama error:', error);
+
+          this.errorMessage =
+            'Unable to connect to Gemma. Check that Ollama is running.';
+
+          this.isLoading = false;
+        }
+      });
   }
 
-  handleKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      this.sendMessage();
+  deleteChat(id: string): void {
+    if (this.isLoading) return;
+
+    this.conversations = this.conversations.filter(
+      chat => chat.id !== id
+    );
+
+    if (this.activeChatId === id) {
+      this.activeChatId = null;
+    }
+
+    this.saveHistory();
+  }
+
+  private saveHistory(): void {
+    try {
+      localStorage.setItem(
+        'gemma-conversations',
+        JSON.stringify(this.conversations)
+      );
+
+      if (this.activeChatId) {
+        localStorage.setItem(
+          'gemma-active-chat',
+          this.activeChatId
+        );
+      } else {
+        localStorage.removeItem('gemma-active-chat');
+      }
+    } catch (error) {
+      console.error('Could not save chat history:', error);
     }
   }
 
-  // Scroll to the latest message
-  scrollToBottom(): void {
-    if (this.chatContainer) {
-      const element = this.chatContainer.nativeElement;
-      element.scrollTop = element.scrollHeight;
+  private loadHistory(): void {
+    try {
+      const stored = localStorage.getItem(
+        'gemma-conversations'
+      );
+
+      this.conversations = stored
+        ? JSON.parse(stored)
+        : [];
+
+      const savedId = localStorage.getItem(
+        'gemma-active-chat'
+      );
+
+      this.activeChatId = this.conversations.some(
+        chat => chat.id === savedId
+      ) ? savedId : null;
+
+    } catch {
+      this.conversations = [];
+      this.activeChatId = null;
     }
-  }
-
-  // Clear conversation
-  clearChat(): void {
-    this.messages = [];
-    this.userInput = '';
-    this.isLoading = false;
-    this.nextMessageId = 1;
-  }
-
-  // Track messages 
-  trackByMessageId(
-    index: number,
-    message: ChatMessage
-  ): number {
-    return message.id;
   }
 }

@@ -1,137 +1,231 @@
 
-<div class="chat-page">
+<div class="app-layout">
 
-  <div class="chat-container">
+  <!-- MOBILE SIDEBAR OVERLAY -->
+  <div
+    *ngIf="sidebarOpen"
+    class="overlay"
+    (click)="sidebarOpen = false">
+  </div>
 
-    <!-- Header -->
-    <header class="chat-header">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar" [class.open]="sidebarOpen">
 
-      <div class="assistant-details">
-        <div class="assistant-avatar">
-          AI
-        </div>
-
-        <div>
-          <h2>Context AI</h2>
-          <p>AI Chat Assistant</p>
-        </div>
-      </div>
-
+    <div class="sidebar-header">
       <button
-        class="new-chat-btn"
         type="button"
-        (click)="clearChat()"
-        [disabled]="isLoading"
-      >
-        + New Chat
+        class="new-chat-btn"
+        (click)="newChat()">
+
+        <span class="new-chat-icon">✎</span>
+        <span>New chat</span>
+
       </button>
+    </div>
 
-    </header>
+    <!-- RECENT CHATS -->
+    <div class="sidebar-section">
 
-    <!-- Scrollable conversation area -->
-    <main class="chat-messages" #chatContainer>
+      <h3>Recent chats</h3>
 
-      <!-- Empty conversation welcome screen -->
+      <p
+        class="empty-history"
+        *ngIf="conversations.length === 0">
+        No conversations yet
+      </p>
+
       <div
-        class="welcome-screen"
-        *ngIf="messages.length === 0"
-      >
-        <div class="welcome-icon">
-          AI
-        </div>
-
-        <h1>How can I help you today?</h1>
-
-        <p>
-          Start a conversation by typing
-          a message below.
-        </p>
-      </div>
-
-      <!-- All messages -->
-      <div
-        *ngFor="
-          let message of messages;
-          trackBy: trackByMessageId
-        "
-        class="message-row"
-        [ngClass]="message.role"
-      >
-
-        <div
-          class="message-avatar"
-          *ngIf="message.role === 'assistant'"
-        >
-          AI
-        </div>
-
-        <div class="message-bubble">
-
-          <p>{{ message.content }}</p>
-
-          <span class="message-time">
-            {{ message.timestamp | date:'shortTime' }}
-          </span>
-
-        </div>
-
-      </div>
-
-      <!-- Loading indicator-->
-      <div
-        class="message-row assistant"
-        *ngIf="isLoading"
-      >
-
-        <div class="message-avatar">
-          AI
-        </div>
-
-        <div
-          class="typing-indicator"
-          role="status"
-          aria-label="Assistant is generating a response"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </div>
-
-      </div>
-
-    </main>
-
-    <!-- Message input -->
-    <footer class="chat-footer">
-
-      <div class="input-wrapper">
-
-        <textarea
-          [(ngModel)]="userInput"
-          (keydown)="handleKeydown($event)"
-          placeholder="Type your message..."
-          aria-label="Chat message"
-          rows="1"
-        ></textarea>
+        *ngFor="let chat of conversations"
+        class="chat-item"
+        [class.active]="chat.id === activeChatId">
 
         <button
           type="button"
-          class="send-btn"
-          (click)="sendMessage()"
-          [disabled]="!userInput.trim() || isLoading"
-          aria-label="Send message"
-        >
-          &#8593;
+          class="chat-title"
+          (click)="openChat(chat)"
+          [title]="chat.title">
+
+          {{ chat.title }}
+
+        </button>
+
+        <button
+          type="button"
+          class="delete-btn"
+          title="Delete conversation"
+          aria-label="Delete conversation"
+          (click)="deleteChat(chat.id)">
+
+          ×
+
         </button>
 
       </div>
 
-      <p class="footer-note">
-        Chatbot
-      </p>
+    </div>
 
-    </footer>
+  </aside>
 
-  </div>
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+
+      <button
+        type="button"
+        class="menu-btn"
+        aria-label="Toggle sidebar"
+        (click)="sidebarOpen = !sidebarOpen">
+        ☰
+      </button>
+
+      <span class="model-name">
+        Gemma 3:1b
+      </span>
+
+    </header>
+
+    <!-- WELCOME SCREEN -->
+    <div
+      class="welcome-screen"
+      *ngIf="messages.length === 0">
+
+      <h1>What's on your mind today?</h1>
+
+      <form
+        class="input-box welcome-input"
+        (ngSubmit)="sendMessage()">
+
+        <input
+          type="text"
+          name="welcomeInput"
+          [(ngModel)]="userInput"
+          placeholder="Ask anything..."
+          autocomplete="off"
+          aria-label="Message"
+          [disabled]="isLoading"
+        />
+
+        <button
+          type="submit"
+          class="send-btn"
+          aria-label="Send message"
+          [disabled]="!userInput.trim() || isLoading">
+
+          ↑
+
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- CONVERSATION SCREEN -->
+    <ng-container *ngIf="messages.length > 0">
+
+      <!-- SCROLLABLE MESSAGE AREA -->
+      <div
+        class="messages-container"
+        #messagesContainer>
+
+        <!-- MESSAGES -->
+        <div
+          *ngFor="let message of messages"
+          class="message-row"
+          [class.user-row]="message.role === 'user'">
+
+          <div class="message-wrapper">
+
+            <!-- SENDER NAME -->
+            <div class="message-sender">
+
+              {{ message.role === 'user' ? 'User' : 'Gemma3:1b' }}
+
+            </div>
+
+            <!-- MESSAGE BUBBLE -->
+            <div
+              class="message-bubble"
+              [class.user-bubble]="message.role === 'user'"
+              [class.ai-bubble]="message.role === 'assistant'">
+
+              {{ message.content }}
+
+            </div>
+
+            <!-- MESSAGE TIMESTAMP -->
+            <div
+              class="message-time"
+              *ngIf="message.timestamp">
+
+              {{ formatTime(message.timestamp) }}
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- LOADING INDICATOR -->
+        <div
+          class="loading"
+          *ngIf="isLoading">
+
+          <span class="spinner"></span>
+
+          <span>Gemma3:1b is thinking...</span>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        <div
+          class="error"
+          *ngIf="errorMessage">
+
+          {{ errorMessage }}
+
+        </div>
+
+      </div>
+
+      <!-- BOTTOM INPUT AREA -->
+      <div class="bottom-input-area">
+
+        <form
+          class="input-box"
+          (ngSubmit)="sendMessage()">
+
+          <input
+            type="text"
+            name="chatInput"
+            [(ngModel)]="userInput"
+            placeholder="Ask anything..."
+            autocomplete="off"
+            aria-label="Message"
+            [disabled]="isLoading"
+          />
+
+          <button
+            type="submit"
+            class="send-btn"
+            aria-label="Send message"
+            [disabled]="!userInput.trim() || isLoading">
+
+            ↑
+
+          </button>
+
+        </form>
+
+        <p class="disclaimer">
+          Contextual Chatbot
+        </p>
+
+      </div>
+
+    </ng-container>
+
+  </main>
 
 </div>
