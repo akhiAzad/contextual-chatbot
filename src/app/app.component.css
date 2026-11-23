@@ -1,14 +1,12 @@
 
-/* =====================================
-   GLOBAL COMPONENT STYLES
-===================================== */
-
+/* GLOBAL */
 :host {
   display: block;
   width: 100%;
   height: 100dvh;
   font-family: Arial, sans-serif;
-  color: #ececec;
+  color: #202123;
+  color-scheme: light;
 }
 
 * {
@@ -24,63 +22,47 @@ button {
   cursor: pointer;
 }
 
-/* =====================================
-   MAIN LAYOUT
-===================================== */
-
+/* MAIN LAYOUT */
 .app-layout {
   display: flex;
   width: 100%;
   height: 100%;
-  background: #171717;
+  background: #ffffff;
 }
 
-/* =====================================
-   LEFT SIDEBAR
-===================================== */
-
+/* SIDEBAR */
 .sidebar {
   width: 270px;
   height: 100%;
   flex-shrink: 0;
-  background: #212121;
-  border-right: 1px solid #303030;
-
+  background: #f7f7f8;
+  border-right: 1px solid #eeeeee;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
-
-/* SIDEBAR HEADER */
 
 .sidebar-header {
   padding: 20px 12px;
   flex-shrink: 0;
 }
 
-/* NEW CHAT BUTTON */
-
 .new-chat-btn {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-
+  width: 100%;
   padding: 12px;
-
   background: transparent;
   border: none;
   border-radius: 10px;
-
-  color: #ececec;
+  color: #202123;
   font-size: 15px;
   text-align: left;
-
-  transition: background 0.2s ease;
 }
 
 .new-chat-btn:hover {
-  background: #303030;
+  background: #eaeaec;
 }
 
 .new-chat-icon {
@@ -88,10 +70,7 @@ button {
   line-height: 1;
 }
 
-/* =====================================
-   RECENT CHATS SECTION
-===================================== */
-
+/* RECENT CHATS */
 .sidebar-section {
   flex: 1;
   min-height: 0;
@@ -103,16 +82,14 @@ button {
   margin: 10px 12px 15px;
   font-size: 13px;
   font-weight: 600;
-  color: #a0a0a0;
+  color: #737373;
 }
 
 .empty-history {
   padding: 0 12px;
   font-size: 13px;
-  color: #777777;
+  color: #999999;
 }
-
-/* CHAT HISTORY ITEMS */
 
 .chat-item {
   display: flex;
@@ -120,51 +97,38 @@ button {
   width: 100%;
   border-radius: 10px;
   margin-bottom: 4px;
-
-  transition: background 0.2s ease;
 }
 
 .chat-item:hover {
-  background: #303030;
+  background: #eaeaec;
 }
 
 .chat-item.active {
-  background: #363636;
+  background: #e7e7e9;
 }
 
 .chat-title {
   flex: 1;
   min-width: 0;
-
   padding: 12px;
-
   background: transparent;
   border: none;
-
-  color: #dedede;
+  color: #333333;
   text-align: left;
   font-size: 14px;
-
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* DELETE CHAT BUTTON */
-
 .delete-btn {
   flex-shrink: 0;
-
   background: transparent;
   border: none;
-
   color: #999999;
   font-size: 22px;
   padding: 5px 10px;
-
   opacity: 0;
-
-  transition: opacity 0.2s, color 0.2s;
 }
 
 .chat-item:hover .delete-btn,
@@ -173,87 +137,65 @@ button {
 }
 
 .delete-btn:hover {
-  color: #ff7777;
+  color: #dc2626;
 }
 
-/* =====================================
-   MAIN CONTENT
-===================================== */
-
+/* MAIN CONTENT */
 .main-content {
   flex: 1;
   min-width: 0;
   min-height: 0;
-
   display: flex;
   flex-direction: column;
-
-  background: #171717;
-
+  background: #ffffff;
   position: relative;
   overflow: hidden;
 }
 
-/* =====================================
-   TOP BAR
-===================================== */
-
+/* TOP BAR */
 .topbar {
   width: 100%;
   height: 64px;
   min-height: 64px;
-
   padding: 0 28px;
-
   display: flex;
   align-items: center;
   gap: 16px;
-
-  background: #171717;
+  background: #ffffff;
   flex-shrink: 0;
 }
 
 .model-name {
   font-size: 16px;
   font-weight: 500;
-  color: #d4d4d4;
+  color: #555555;
 }
 
 .menu-btn {
   display: none;
-
   padding: 5px;
-
   background: transparent;
   border: none;
-
-  color: #ececec;
+  color: #333333;
   font-size: 24px;
 }
 
-/* =====================================
-   WELCOME SCREEN
-===================================== */
-
+/* WELCOME SCREEN */
 .welcome-screen {
   flex: 1;
   min-height: 0;
   width: 100%;
-
   display: flex;
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
-
   gap: 30px;
   padding: 24px;
 }
 
 .welcome-screen h1 {
   margin: 0;
-
-  color: #f0f0f0;
+  color: #242424;
   font-size: clamp(24px, 3vw, 32px);
   font-weight: 400;
   text-align: center;
@@ -264,45 +206,36 @@ button {
   max-width: 760px;
 }
 
-/* =====================================
-   MESSAGE INPUT
-===================================== */
-
+/* MESSAGE INPUT */
 .input-box {
   display: flex;
   align-items: center;
   gap: 14px;
-
   width: 100%;
   min-height: 66px;
-
   padding: 10px 16px 10px 22px;
-
-  background: #2f2f2f;
-  border: 1px solid #3a3a3a;
+  background: #f4f4f4;
+  border: 1px solid #e7e7e7;
   border-radius: 34px;
-
   transition: border-color 0.2s ease;
 }
 
 .input-box:focus-within {
-  border-color: #777777;
+  border-color: #b5b5b5;
 }
 
 .input-box input {
   flex: 1;
   min-width: 0;
-
   background: transparent;
   border: none;
   outline: none;
-
-  color: #ffffff;
+  color: #202123;
   font-size: 16px;
 }
 
 .input-box input::placeholder {
-  color: #a3a3a3;
+  color: #888888;
 }
 
 .input-box input:disabled {
@@ -310,66 +243,47 @@ button {
 }
 
 /* SEND BUTTON */
-
 .send-btn {
   width: 37px;
   height: 37px;
   flex-shrink: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: #ececec;
-  color: #171717;
-
+  background: #202123;
+  color: #ffffff;
   border: none;
   border-radius: 50%;
-
   font-size: 23px;
-
-  transition: background 0.2s ease;
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #ffffff;
+  background: #424242;
 }
 
 .send-btn:disabled {
-  background: #555555;
-  color: #999999;
+  background: #cccccc;
+  color: #ffffff;
   cursor: not-allowed;
 }
 
-/* =====================================
-   CONVERSATION CONTAINER
-===================================== */
-
+/* CONVERSATION AREA */
 .messages-container {
   flex: 1;
   min-height: 0;
-
   width: 100%;
-
   overflow-y: auto;
   overflow-x: hidden;
-
   padding: 30px max(24px, calc((100% - 760px) / 2));
-
   scroll-behavior: auto;
   overscroll-behavior: contain;
 }
 
-/* =====================================
-   MESSAGE ROWS
-===================================== */
-
+/* MESSAGE ALIGNMENT */
 .message-row {
   display: flex;
   width: 100%;
-
   justify-content: flex-start;
-
   margin-bottom: 26px;
 }
 
@@ -377,16 +291,10 @@ button {
   justify-content: flex-end;
 }
 
-/* =====================================
-   MESSAGE WRAPPER
-===================================== */
-
 .message-wrapper {
   display: flex;
   flex-direction: column;
-
   align-items: flex-start;
-
   max-width: 85%;
   min-width: 0;
 }
@@ -395,16 +303,11 @@ button {
   align-items: flex-end;
 }
 
-/* =====================================
-   SENDER NAME
-===================================== */
-
+/* SENDER NAME */
 .message-sender {
-  color: #c7c7c7;
-
+  color: #555555;
   font-size: 13px;
   font-weight: 600;
-
   margin-bottom: 7px;
 }
 
@@ -412,60 +315,37 @@ button {
   text-align: right;
 }
 
-.message-row:not(.user-row) .message-sender {
-  text-align: left;
-}
-
-/* =====================================
-   MESSAGE BUBBLES
-===================================== */
-
+/* MESSAGE BUBBLES */
 .message-bubble {
   max-width: 100%;
-
   padding: 13px 18px;
-
-  color: #ececec;
+  color: #242424;
   font-size: 15px;
   line-height: 1.7;
-
   border-radius: 20px;
-
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* USER BUBBLE */
-
 .user-bubble {
-  background: #303030;
-  color: #f5f5f5;
-
+  background: #f1f1f1;
+  color: #242424;
   border-bottom-right-radius: 5px;
 }
 
-/* GEMMA BUBBLE */
-
 .ai-bubble {
-  background: #242424;
-  color: #ececec;
-
-  border: 1px solid #333333;
+  background: #f8f8f8;
+  color: #303030;
+  border: 1px solid #eeeeee;
   border-bottom-left-radius: 5px;
 }
 
-/* =====================================
-   MESSAGE TIMESTAMP
-===================================== */
-
+/* MESSAGE TIMESTAMPS */
 .message-time {
   display: block;
-
   margin-top: 7px;
   padding: 0 3px;
-
-  color: #999999;
-
+  color: #929292;
   font-size: 11px;
   font-weight: 400;
   line-height: 1.4;
@@ -479,18 +359,13 @@ button {
   text-align: left;
 }
 
-/* =====================================
-   LOADING INDICATOR
-===================================== */
-
+/* LOADING */
 .loading {
   display: flex;
   align-items: center;
   gap: 10px;
-
   padding: 12px 0;
-
-  color: #aaaaaa;
+  color: #777777;
   font-size: 14px;
 }
 
@@ -498,11 +373,9 @@ button {
   width: 17px;
   height: 17px;
   flex-shrink: 0;
-
-  border: 2px solid #555555;
-  border-top-color: #ececec;
+  border: 2px solid #dddddd;
+  border-top-color: #444444;
   border-radius: 50%;
-
   animation: spin 0.8s linear infinite;
 }
 
@@ -512,49 +385,35 @@ button {
   }
 }
 
-/* =====================================
-   ERROR MESSAGE
-===================================== */
-
+/* ERROR */
 .error {
   margin: 10px 0;
   padding: 12px 15px;
-
-  background: #402525;
-  border: 1px solid #804545;
+  background: #fff1f1;
+  border: 1px solid #fecaca;
   border-radius: 10px;
-
-  color: #ffaaaa;
+  color: #dc2626;
   font-size: 13px;
 }
 
-/* =====================================
-   BOTTOM INPUT
-===================================== */
-
+/* BOTTOM INPUT */
 .bottom-input-area {
   width: 100%;
   max-width: 810px;
-
   margin: 0 auto;
   padding: 12px 24px 16px;
-
-  background: #171717;
+  background: #ffffff;
   flex-shrink: 0;
 }
 
 .disclaimer {
   margin: 12px 0 0;
-
-  color: #888888;
+  color: #999999;
   font-size: 11px;
   text-align: center;
 }
 
-/* =====================================
-   SCROLLBARS
-===================================== */
-
+/* SCROLLBARS */
 .sidebar-section::-webkit-scrollbar,
 .messages-container::-webkit-scrollbar {
   width: 6px;
@@ -567,44 +426,33 @@ button {
 
 .sidebar-section::-webkit-scrollbar-thumb,
 .messages-container::-webkit-scrollbar-thumb {
-  background: #555555;
+  background: #d1d1d1;
   border-radius: 10px;
 }
 
 .sidebar-section::-webkit-scrollbar-thumb:hover,
 .messages-container::-webkit-scrollbar-thumb:hover {
-  background: #777777;
+  background: #aaaaaa;
 }
 
-/* =====================================
-   MOBILE OVERLAY
-===================================== */
-
+/* MOBILE OVERLAY */
 .overlay {
   display: none;
 }
 
-/* =====================================
-   TABLET & MOBILE
-===================================== */
-
+/* TABLET AND MOBILE */
 @media (max-width: 768px) {
-
   .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-
     width: 270px;
     height: 100dvh;
-
     z-index: 20;
-
     transform: translateX(-100%);
     transition: transform 0.25s ease;
-
-    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.3);
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
   }
 
   .sidebar.open {
@@ -615,9 +463,7 @@ button {
     display: block;
     position: fixed;
     inset: 0;
-
-    background: rgba(0, 0, 0, 0.6);
-
+    background: rgba(0, 0, 0, 0.35);
     z-index: 19;
   }
 
@@ -679,12 +525,8 @@ button {
   }
 }
 
-/* =====================================
-   SMALL MOBILE DEVICES
-===================================== */
-
+/* SMALL PHONES */
 @media (max-width: 400px) {
-
   .welcome-screen h1 {
     font-size: 22px;
   }

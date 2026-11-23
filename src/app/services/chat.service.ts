@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -22,9 +21,7 @@ export class ChatService {
 
   constructor(private http: HttpClient) {}
 
-  sendMessage(
-    messages: ChatMessage[]
-  ): Observable<OllamaResponse> {
+  sendMessage( messages: ChatMessage[]): Observable<OllamaResponse> {
     return this.http.post<OllamaResponse>(
       this.apiUrl,
       {
