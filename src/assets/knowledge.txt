@@ -1,0 +1,20 @@
+Angular is a frontend framework developed by Google.
+It is used to build web applications with TypeScript.
+
+Angular applications use components.
+A component contains TypeScript logic, an HTML
+template, and optional CSS styles.
+
+Services allow Angular applications to share
+business logic and data between components.
+
+Dependency injection allows Angular to provide
+a service to a component automatically.
+
+Ollama is software that runs language models locally.
+It exposes HTTP APIs for model inference.
+
+Gemma3:1b is a language model that can generate
+natural-language responses.
+
+The project codename for this chatbot is Blue Mango 47.

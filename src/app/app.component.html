@@ -143,15 +143,26 @@
 
             </div>
 
-            <!-- MESSAGE BUBBLE -->
+           
             <div
               class="message-bubble"
               [class.user-bubble]="message.role === 'user'"
               [class.ai-bubble]="message.role === 'assistant'">
 
-              {{ message.content }}
+              <!-- User message: plain text -->
+              <ng-container *ngIf="message.role === 'user'">
+                {{ message.content }}
+              </ng-container>
+
+              <!-- Gemma response: rendered Markdown -->
+              <div
+                *ngIf="message.role === 'assistant'"
+                class="markdown-content"
+                [innerHTML]="renderMarkdown(message.content)">
+              </div>
 
             </div>
+
 
             <!-- MESSAGE TIMESTAMP -->
             <div

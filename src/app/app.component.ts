@@ -2,11 +2,17 @@ import { Component, AfterViewChecked, ElementRef, ViewChild } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {ChatService,ChatMessage} from './services/chat.service';
+import { firstValueFrom } from 'rxjs';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 interface Conversation {
   id: string;
   title: string;
   messages: ChatMessage[];
+
+  summary?: string;
+  summarizedCount?: number;
 }
 
 @Component({
@@ -49,6 +55,18 @@ ngAfterViewChecked(): void {
   constructor(private chatService: ChatService) {
     this.loadHistory();
   }
+
+
+renderMarkdown(content: string): string {
+
+  // Convert Markdown into HTML
+  const html = marked.parse(content, {
+    async: false,
+    breaks: true,
+    gfm: true
+  });
+  return DOMPurify.sanitize(html);
+}
 
   get activeChat(): Conversation | undefined {
     return this.conversations.find(
@@ -127,7 +145,7 @@ openChat(chat: Conversation): void {
     this.chatService.sendMessage([...chat.messages])
       .subscribe({
       next: response => {
-  chat.messages.push({
+    chat.messages.push({
     role: 'assistant',
     content: response.message.content,
     timestamp: new Date().toISOString()

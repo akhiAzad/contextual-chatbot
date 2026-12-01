@@ -10,3 +10,129 @@ body {
 body {
   color-scheme: light;
 }
+
+
+/* Keep user messages as plain text */
+.user-bubble {
+  white-space: pre-wrap;
+}
+
+/* Markdown response bubble */
+.ai-bubble {
+  white-space: normal;
+}
+
+/* Markdown text */
+.markdown-content {
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Paragraphs */
+.markdown-content p {
+  margin: 0 0 12px;
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Headings */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4 {
+  margin: 16px 0 10px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.markdown-content h1 {
+  font-size: 23px;
+}
+
+.markdown-content h2 {
+  font-size: 20px;
+}
+
+.markdown-content h3 {
+  font-size: 17px;
+}
+
+/* Lists */
+.markdown-content ul,
+.markdown-content ol {
+  margin: 10px 0;
+  padding-left: 25px;
+}
+
+.markdown-content li {
+  margin-bottom: 6px;
+}
+
+/* Inline code */
+.markdown-content code {
+  background: #e9e9e9;
+  color: #242424;
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+}
+
+/* Code blocks */
+.markdown-content pre {
+  background: #f1f1f1;
+  padding: 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+
+/* Avoid double backgrounds in code blocks */
+.markdown-content pre code {
+  background: transparent;
+  padding: 0;
+  white-space: pre;
+}
+
+/* Links */
+.markdown-content a {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+/* Blockquotes */
+.markdown-content blockquote {
+  border-left: 3px solid #bbbbbb;
+  margin: 12px 0;
+  padding: 8px 14px;
+  color: #555555;
+  background: #f7f7f7;
+}
+
+/* Tables */
+.markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 12px 0;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid #dddddd;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+.markdown-content th {
+  background: #eeeeee;
+}
+
+/* Horizontal separators */
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid #dddddd;
+  margin: 16px 0;
+}
