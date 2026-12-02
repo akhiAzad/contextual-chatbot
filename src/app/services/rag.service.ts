@@ -35,7 +35,6 @@ export class RagService {
 
   constructor(private http: HttpClient) {}
 
-  // 1. Load the document
   async initialize(): Promise<void> {
 
     if (!this.initialization) {
@@ -58,21 +57,19 @@ export class RagService {
       )
     );
 
-    // Split into small chunks
     const chunks = this.splitText(text);
 
     if (!chunks.length) {
       throw new Error('Knowledge document is empty');
     }
 
-    // Generate embeddings for all chunks
     const embeddings = await this.generateEmbeddings(chunks);
 
     if (embeddings.length !== chunks.length) {
       throw new Error('Embedding count mismatch');
     }
 
-    // Store embeddings in a JavaScript array
+    // Store embeddings in array
     this.knowledgeBase = chunks.map((chunk, index) => ({
       id: index + 1,
       text: chunk,
@@ -86,7 +83,6 @@ export class RagService {
     );
   }
 
-  // 2. Split text into overlapping chunks
   private splitText(
     text: string,
     chunkSize = 100,
@@ -115,7 +111,7 @@ export class RagService {
     return chunks;
   }
 
-  // 3. Generate embeddings using Ollama
+  //  Generate embeddings 
   private async generateEmbeddings(
     texts: string[]
   ): Promise<number[][]> {
@@ -137,7 +133,7 @@ export class RagService {
     return response.embeddings;
   }
 
-  // 4. Calculate cosine similarity
+  //cosine similarity
   private cosineSimilarity(
     a: number[],
     b: number[]

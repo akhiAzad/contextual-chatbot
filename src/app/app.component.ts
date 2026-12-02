@@ -5,6 +5,7 @@ import {ChatService,ChatMessage} from './services/chat.service';
 import { firstValueFrom } from 'rxjs';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
+import { RagService } from './services/rag.service';
 
 interface Conversation {
   id: string;
@@ -52,9 +53,12 @@ ngAfterViewChecked(): void {
 }
 
 
-  constructor(private chatService: ChatService) {
-    this.loadHistory();
-  }
+ constructor(
+  private chatService: ChatService,
+  private ragService: RagService
+) {
+  this.loadHistory();
+}
 
 
 renderMarkdown(content: string): string {
