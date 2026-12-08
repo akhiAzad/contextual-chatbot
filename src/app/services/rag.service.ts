@@ -1,4 +1,3 @@
-
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
@@ -26,8 +25,6 @@ export class RagService {
 
   private embeddingUrl = '/ollama/api/embed';
   private embeddingModel = 'nomic-embed-text';
-
-  // Our in-memory knowledge base
   private knowledgeBase: DocumentChunk[] = [];
 
   // Prevent repeated document initialization
@@ -51,10 +48,7 @@ export class RagService {
   private async loadDocument(): Promise<void> {
 
     const text = await firstValueFrom(
-      this.http.get(
-        '/assets/knowledge.txt',
-        { responseType: 'text' }
-      )
+      this.http.get('/assets/knowledge.txt', { responseType: 'text' })
     );
 
     const chunks = this.splitText(text);
@@ -69,7 +63,6 @@ export class RagService {
       throw new Error('Embedding count mismatch');
     }
 
-    // Store embeddings in array
     this.knowledgeBase = chunks.map((chunk, index) => ({
       id: index + 1,
       text: chunk,
@@ -112,9 +105,7 @@ export class RagService {
   }
 
   //  Generate embeddings 
-  private async generateEmbeddings(
-    texts: string[]
-  ): Promise<number[][]> {
+  private async generateEmbeddings(texts: string[]): Promise<number[][]> {
 
     const response = await firstValueFrom(
       this.http.post<EmbeddingResponse>(
@@ -163,7 +154,7 @@ export class RagService {
     return dotProduct / denominator;
   }
 
-  // 5. Retrieve relevant document chunks
+  // Retrieve relevant document chunks
   async retrieve(
     question: string,
     topK = 3

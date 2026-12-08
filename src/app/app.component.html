@@ -1,3 +1,7 @@
+<ng-container *ngIf="isAuthenticated; else authPage">
+
+ 
+
 <div class="app-layout">
 
   <!-- MOBILE SIDEBAR OVERLAY -->
@@ -80,7 +84,7 @@
       </button>
 
       <span class="model-name">
-        Gemma 3:1b
+        llama3.2:latest 
       </span>
 
     </header>
@@ -139,7 +143,7 @@
             <!-- SENDER NAME -->
             <div class="message-sender">
 
-              {{ message.role === 'user' ? 'User' : 'Gemma3:1b' }}
+              {{ message.role === 'user' ? 'User' : 'llama3.2:latest ' }}
 
             </div>
 
@@ -154,7 +158,7 @@
                 {{ message.content }}
               </ng-container>
 
-              <!-- Gemma response: rendered Markdown -->
+              <!-- llama response: rendered Markdown -->
               <div
                 *ngIf="message.role === 'assistant'"
                 class="markdown-content"
@@ -184,7 +188,7 @@
 
           <span class="spinner"></span>
 
-          <span>Gemma3:1b is thinking...</span>
+          <span>llama3.2:latest is thinking...</span>
 
         </div>
 
@@ -239,3 +243,16 @@
   </main>
 
 </div>
+
+</ng-container>
+
+<ng-template #authPage>
+  <app-auth></app-auth>
+</ng-template>
+
+
+
+
+
+
+

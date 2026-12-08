@@ -1,20 +1,500 @@
-Angular is a frontend framework developed by Google.
-It is used to build web applications with TypeScript.
+This document is a deliberately varied collection of short reference
+articles. It is designed as sample source material for experimenting
+with Retrieval-Augmented Generation, commonly called RAG. Instead of
+focusing on one application or one subject, it contains independent
+sections about science, technology, geography, history, education,
+health, environment, culture, and everyday knowledge.
 
-Angular applications use components.
-A component contains TypeScript logic, an HTML
-template, and optional CSS styles.
+A RAG system retrieves relevant passages from a collection of documents
+and supplies those passages to a language model when answering a
+question. The model can then use the retrieved material as context. This
+document includes clear headings and self-contained sections so that a
+developer can test whether a retrieval system finds the right subject
+when a user asks a question in different ways.
 
-Services allow Angular applications to share
-business logic and data between components.
+1.  What is photosynthesis?
 
-Dependency injection allows Angular to provide
-a service to a component automatically.
+Photosynthesis is the process by which green plants, algae, and some
+bacteria convert light energy into chemical energy. In plants, it mainly
+takes place in structures called chloroplasts, which contain the green
+pigment chlorophyll. Chlorophyll absorbs light, especially in the blue
+and red parts of the visible spectrum.
 
-Ollama is software that runs language models locally.
-It exposes HTTP APIs for model inference.
+During photosynthesis, plants use light energy to convert water and
+carbon dioxide into sugars. Oxygen is released as a by-product. The
+sugar can be used immediately for energy, stored as starch, or used to
+build other substances needed for growth. Photosynthesis is important
+because it supports much of the food supply on Earth and helps maintain
+the balance of oxygen and carbon dioxide in the atmosphere.
 
-Gemma3:1b is a language model that can generate
-natural-language responses.
+The process is often summarized in a chemical equation: carbon dioxide
+plus water, using light energy, produces glucose and oxygen. This
+simplified equation does not show every chemical reaction involved, but
+it gives a useful overview. Photosynthesis is affected by light
+intensity, carbon dioxide availability, temperature, and water supply.
 
-The project codename for this chatbot is Blue Mango 47.
+2.  How does the internet work?
+
+The internet is a global network of interconnected computer networks. It
+allows devices to exchange information using shared communication
+standards called protocols. When someone opens a website, their device
+sends a request through a network to a server that stores or generates
+the requested content.
+
+The Internet Protocol, or IP, helps identify devices and route data
+between networks. The Transmission Control Protocol, or TCP, can provide
+reliable, ordered delivery of data. Many web connections use HTTPS,
+which combines HTTP communication with encryption through TLS.
+Encryption helps protect information while it travels between a browser
+and a website.
+
+The Domain Name System, or DNS, translates human-readable domain names
+into IP addresses. This means a person can enter a familiar website name
+rather than memorize a numerical address. The internet is not one
+central computer. It is made up of many networks, routers, servers,
+cables, wireless links, and data centers operated by different
+organizations.
+
+3.  The water cycle
+
+The water cycle describes the continuous movement of water between
+Earth’s surface and the atmosphere. Heat from the Sun causes water in
+oceans, rivers, lakes, and soil to evaporate. Plants also release water
+vapor through a process called transpiration. Together, these processes
+add moisture to the atmosphere.
+
+As moist air rises and cools, water vapor can condense into tiny
+droplets or ice crystals, forming clouds. When droplets or crystals
+become heavy enough, water falls to the ground as precipitation.
+Precipitation may take the form of rain, snow, sleet, or hail, depending
+on atmospheric conditions.
+
+Some water flows across the land into streams and rivers. Some enters
+the soil and becomes groundwater. Water may be stored for long periods
+in glaciers, lakes, wetlands, and underground aquifers. The cycle is
+essential for ecosystems, agriculture, drinking-water supplies, and the
+movement of nutrients through the environment.
+
+4.  The history of the printing press
+
+Movable-type printing developed in different forms in East Asia before
+becoming widely associated in Europe with Johannes Gutenberg in the
+fifteenth century. Gutenberg’s printing system used movable metal
+letters, ink, and a press to reproduce pages more efficiently than
+copying each book by hand.
+
+Printing made it possible to produce multiple copies of a text with
+greater consistency. As printing spread, books and pamphlets became more
+available to scholars, religious communities, merchants, and the wider
+public. The technology contributed to the spread of scientific ideas,
+religious debates, education, and political discussion.
+
+The printing press did not make every book immediately affordable or
+accessible. Literacy, language, cost, censorship, and access to schools
+still shaped who could read printed works. Nevertheless, printing
+transformed communication by making the reproduction and distribution of
+written information much faster and more scalable.
+
+5.  Bangladesh: rivers and delta geography
+
+Bangladesh is located in South Asia and has a landscape strongly shaped
+by major river systems. The Ganges, Brahmaputra, and Meghna river
+systems carry enormous quantities of water and sediment from upstream
+regions toward the Bay of Bengal. Their channels, distributaries,
+floodplains, and wetlands help form one of the world’s largest delta
+regions.
+
+River systems support agriculture, fisheries, transport, and daily life.
+At the same time, seasonal flooding, riverbank erosion, cyclones, and
+salinity can create serious challenges for communities. The effects vary
+by region and season. Some floods deposit fertile sediment on farmland,
+while severe or prolonged flooding can damage homes, roads, crops, and
+infrastructure.
+
+Coastal areas are particularly exposed to tropical cyclones and storm
+surges. Preparedness measures include early-warning systems, cyclone
+shelters, evacuation planning, resilient housing, and community
+education. Geography is therefore closely connected to livelihoods,
+public health, transport, and disaster planning in Bangladesh.
+
+6.  What is machine learning?
+
+Machine learning is a field of artificial intelligence in which computer
+systems learn patterns from data and use those patterns to make
+predictions or decisions. Instead of writing a separate rule for every
+possible situation, developers train a model using examples. The model
+adjusts internal parameters to reduce errors on a training objective.
+
+In supervised learning, training examples include both inputs and known
+target outputs. A model might learn to estimate house prices from
+features such as size, location, and age. In unsupervised learning, the
+data does not include target labels, and the system may look for
+clusters or patterns. Reinforcement learning involves an agent learning
+through actions, feedback, and rewards.
+
+A model’s performance depends on the quality and relevance of its data,
+the design of the learning method, and how it is evaluated. A model can
+perform well on training examples but poorly on new examples if it
+overfits. Testing on data that was not used for training helps estimate
+how well the model generalizes.
+
+7.  Renewable energy
+
+Renewable energy comes from sources that are naturally replenished on
+human timescales. Common examples include sunlight, wind, flowing water,
+geothermal heat, and sustainably managed biomass. Solar panels convert
+sunlight into electricity, while wind turbines convert the movement of
+air into electrical power.
+
+Renewable energy can reduce dependence on fossil fuels and lower
+greenhouse-gas emissions during operation. However, each technology has
+environmental, economic, and engineering considerations. Solar and wind
+output varies with weather and time of day, so electricity systems may
+need storage, flexible demand, transmission connections, or other
+generation sources to maintain a reliable supply.
+
+Hydropower can provide controllable electricity in some systems, but
+dams may affect river ecosystems, fish migration, sediment movement, and
+nearby communities. A responsible energy plan considers the full life
+cycle of equipment, land use, materials, cost, reliability, and local
+environmental effects.
+
+8.  The human digestive system
+
+The digestive system breaks food into smaller substances that the body
+can absorb and use. Digestion begins in the mouth, where teeth break
+food into smaller pieces and saliva helps begin the chemical breakdown
+of certain carbohydrates. Swallowed food travels through the esophagus
+to the stomach.
+
+The stomach mixes food with gastric fluids, helping break down proteins
+and producing a semi-liquid mixture. This mixture enters the small
+intestine, where enzymes from the pancreas and substances from the liver
+and gallbladder help digest nutrients. Most nutrient absorption takes
+place through the lining of the small intestine.
+
+Material that is not digested or absorbed moves into the large
+intestine. The large intestine absorbs water and electrolytes and
+contains many microorganisms that form part of the gut microbiome. The
+remaining material is eventually eliminated from the body. Digestive
+health is influenced by diet, hydration, activity, medications, and many
+other factors.
+
+9.  Why sleep matters
+
+Sleep is a recurring biological state that supports physical and mental
+functioning. During sleep, the brain and body carry out processes
+associated with memory, learning, emotional regulation, tissue repair,
+and metabolic health. Sleep is not simply a period when the body
+switches off. Brain activity changes through several stages across the
+night.
+
+Most adults need around seven to nine hours of sleep per night, although
+individual needs vary. Children and teenagers generally need more.
+Regular sleep and wake times, a comfortable sleeping environment, and
+limiting stimulating activities close to bedtime can help support
+healthy sleep habits.
+
+Persistent difficulty sleeping, severe daytime sleepiness, or symptoms
+such as loud snoring with pauses in breathing may warrant discussion
+with a healthcare professional. Sleep needs and sleep disorders differ
+between individuals, so general advice cannot replace an assessment when
+symptoms are ongoing or disruptive.
+
+10. The scientific method
+
+The scientific method is a general approach used to investigate
+questions about the natural and social worlds. A researcher may begin
+with an observation, formulate a question, review existing evidence, and
+develop a hypothesis that can be tested. The researcher then plans a
+study, collects data, analyzes the results, and communicates the
+findings.
+
+A good hypothesis makes predictions that can be examined. Experiments
+may compare groups under controlled conditions, while observational
+studies examine patterns without assigning participants to treatments.
+Different research questions require different methods. A study of
+planetary motion, for example, will not use the same design as a study
+of classroom learning.
+
+Scientific knowledge is provisional. New evidence, improved measurement
+tools, replication, and critical review can lead researchers to revise
+earlier explanations. Peer review can identify weaknesses before
+publication, but it does not guarantee that a study is correct.
+Transparency about methods and limitations helps other researchers
+evaluate and reproduce findings.
+
+11. The city of Kyoto
+
+Kyoto is a historic city in Japan that served as the country’s imperial
+capital for more than a thousand years, from 794 until the imperial
+court moved to Tokyo in the nineteenth century. The city is known for
+Buddhist temples, Shinto shrines, traditional gardens, historic streets,
+and cultural practices.
+
+Kyoto’s cultural heritage includes architecture, tea traditions, crafts,
+festivals, and cuisine. Sites such as Kiyomizu-dera and the historic
+districts attract visitors from Japan and around the world. The city’s
+heritage is not limited to famous landmarks; it is also reflected in
+local neighborhoods, workshops, seasonal events, and everyday customs.
+
+Tourism supports many local businesses but can also create pressure on
+crowded streets, transport systems, and residential areas. Responsible
+visitors can help by respecting local rules, avoiding private spaces,
+keeping noise low, and supporting community businesses.
+
+12. How earthquakes happen
+
+An earthquake occurs when energy stored in Earth’s crust is released
+suddenly, producing seismic waves. Many earthquakes happen along faults,
+which are fractures where blocks of rock move relative to one another.
+Tectonic plates move slowly, but friction can prevent parts of their
+boundaries from sliding smoothly.
+
+Stress can build over time until rocks slip along a fault. The released
+energy travels through the Earth as seismic waves. The point inside
+Earth where the rupture begins is called the focus or hypocenter. The
+point on the surface directly above it is the epicenter.
+
+Earthquake magnitude describes the size of an earthquake using
+measurements of seismic waves and related calculations. Intensity
+describes the effects experienced at particular locations. Building
+design, soil conditions, distance from the rupture, and local geology
+influence the damage that may occur. Preparedness includes securing
+heavy objects, planning safe actions during shaking, and following
+official emergency guidance.
+
+13. What is biodiversity?
+
+Biodiversity refers to the variety of life at genetic, species, and
+ecosystem levels. It includes differences among individuals of the same
+species, the range of species in a region, and the variety of habitats
+and ecological processes that support life.
+
+Biodiversity contributes to ecosystem functions such as pollination,
+soil formation, nutrient cycling, water purification, and climate
+regulation. Many human communities also depend on biological resources
+for food, medicine, materials, livelihoods, and cultural practices.
+
+Habitat loss, pollution, invasive species, overexploitation, and climate
+change can reduce biodiversity. Conservation approaches include
+protected areas, habitat restoration, sustainable resource management,
+wildlife corridors, and community-led conservation. Effective
+conservation often requires cooperation among scientists, governments,
+local communities, and land users.
+
+14. The basics of databases
+
+A database is an organized collection of information that can be stored,
+searched, updated, and managed. A relational database organizes
+information into tables. Each table contains rows and columns. A row
+represents one record, while a column represents an attribute such as a
+person’s name, a product price, or an order date.
+
+A primary key uniquely identifies a row in a table. A foreign key
+creates a relationship between records in different tables. SQL, or
+Structured Query Language, is commonly used to create tables and query
+relational databases. A query can filter, sort, combine, insert, update,
+or delete records.
+
+Database design matters because poorly structured data can lead to
+duplication, inconsistency, and difficult maintenance. Normalization is
+a set of design principles that helps organize data and reduce
+unnecessary repetition. Applications also need appropriate access
+controls, backups, validation, and protection against unauthorized
+access.
+
+15. The difference between weather and climate
+
+Weather describes atmospheric conditions over a short period in a
+particular place. It includes temperature, rainfall, humidity, wind,
+cloud cover, and storms. A weather forecast estimates what conditions
+may occur over the coming hours or days.
+
+Climate describes long-term patterns and averages of weather in a
+region, commonly assessed over periods of several decades. Climate
+information includes typical seasonal temperatures, rainfall patterns,
+and the frequency of certain extremes. A single cold day does not
+disprove long-term global warming, just as one hot day does not by
+itself establish a climate trend.
+
+Climate change refers to long-term shifts in temperature and weather
+patterns. Human activities, especially the burning of fossil fuels and
+changes in land use, have increased the concentration of greenhouse
+gases in the atmosphere and contributed to recent global warming.
+Climate affects agriculture, water resources, ecosystems, health, and
+infrastructure.
+
+16. A brief introduction to probability
+
+Probability is a mathematical way to describe uncertainty. It assigns a
+value between zero and one to an event, where zero represents an
+impossible event and one represents an event that is certain under the
+stated assumptions. A probability can also be expressed as a percentage.
+
+For a fair six-sided die, each face has an equal chance of appearing on
+a single roll. The probability of rolling a four is one out of six. When
+outcomes are equally likely, probability can be calculated by dividing
+the number of favorable outcomes by the total number of possible
+outcomes.
+
+Real-world probability often depends on data and assumptions. Weather
+forecasts, medical studies, quality control, and financial risk analysis
+all use probability. A probability does not guarantee what will happen
+in one particular case. It describes uncertainty across possible
+outcomes or repeated situations.
+
+17. How public libraries support communities
+
+Public libraries provide access to books, newspapers, digital resources,
+study spaces, and educational programs. They can support children
+learning to read, students preparing for examinations, job seekers
+developing skills, and adults pursuing personal interests.
+
+Many libraries provide internet access and help visitors learn how to
+use digital tools. Some host language classes, workshops, lectures,
+reading groups, and cultural events. These services can be particularly
+important for people who do not have reliable access to computers, quiet
+study spaces, or large collections of learning materials at home.
+
+Libraries also preserve local history through archives, photographs,
+newspapers, oral histories, and community records. Their role continues
+to change as information becomes increasingly digital, but the central
+purpose remains helping people find, evaluate, and use information.
+
+18. Food safety at home
+
+Food safety involves practices that reduce the risk of foodborne
+illness. Harmful microorganisms can grow in food when it is stored or
+handled under unsafe conditions. Clean hands, clean preparation
+surfaces, safe water, and careful separation of raw and cooked foods are
+basic preventive measures.
+
+Raw meat, poultry, seafood, and eggs should be kept separate from foods
+that are ready to eat. Food should be cooked thoroughly using
+appropriate temperature guidance. Perishable foods should not be left at
+room temperature for long periods, and refrigerators should be kept cold
+enough to slow the growth of many microorganisms.
+
+Leftovers should be stored promptly in suitable containers and reheated
+thoroughly. Food may look and smell normal even when it is unsafe, so
+appearance alone is not a reliable test. People should follow
+food-safety guidance from public-health authorities, especially when
+preparing meals for young children, older adults, pregnant people, or
+people with weakened immune systems.
+
+19. What is an ecosystem?
+
+An ecosystem is a community of living organisms interacting with one
+another and with the non-living environment. Living components include
+plants, animals, fungi, and microorganisms. Non-living components
+include sunlight, water, air, soil, temperature, and minerals.
+
+Energy commonly enters an ecosystem through sunlight captured by
+photosynthetic organisms. Energy then moves through food chains and food
+webs as organisms consume plants or other organisms. Decomposers break
+down dead material and return nutrients to the environment, where they
+can be used again.
+
+Ecosystems can be small, such as a pond, or very large, such as a forest
+or marine environment. Changes to one part of an ecosystem can affect
+many other parts. For example, removing a predator may change the
+abundance of prey species and influence vegetation. Ecosystem management
+therefore benefits from understanding relationships rather than
+considering each species in isolation.
+
+20. A short guide to evaluating online information
+
+Online information varies in accuracy, completeness, and purpose. Before
+relying on a claim, readers can ask who created it, what evidence is
+provided, when it was published, and whether other trustworthy sources
+support it. A professional-looking website is not automatically
+reliable.
+
+The author and publisher can provide clues about expertise and
+accountability. A scientific claim should ideally link to relevant
+research or explain the evidence behind it. The publication date matters
+when the subject changes quickly, such as software documentation, public
+policy, prices, or health guidance.
+
+Readers should distinguish between evidence, interpretation,
+advertising, and personal opinion. A headline may simplify or exaggerate
+the content of an article. Checking the original source, reading beyond
+the headline, and comparing independent sources can reduce the chance of
+spreading misinformation.
+
+21. What is retrieval-augmented generation?
+
+Retrieval-Augmented Generation, or RAG, is an approach that combines
+information retrieval with text generation. Instead of relying only on
+information stored in a language model’s parameters, a RAG application
+searches an external collection of documents for passages relevant to a
+user’s question. The retrieved passages are then included in the model’s
+prompt as context.
+
+A common RAG workflow has several stages. First, documents are collected
+and converted into text. Next, the text is divided into smaller sections
+called chunks. An embedding model converts each chunk into a numerical
+representation. The vectors and their associated text are stored in a
+vector database or another searchable index.
+
+When a user asks a question, the application creates an embedding for
+the question and searches for chunks that are semantically similar. The
+most relevant chunks are added to the prompt sent to the language model.
+The model uses the retrieved context to compose an answer. Some systems
+also use keyword search, metadata filters, reranking, or hybrid
+retrieval to improve results.
+
+RAG quality depends on more than the language model. Poor document
+extraction, unsuitable chunk sizes, missing metadata, weak embeddings,
+and ineffective retrieval can all lead to poor answers. Evaluation
+should test whether the correct passages are retrieved and whether the
+generated answer is supported by those passages. A reliable RAG system
+should acknowledge when the available documents do not contain enough
+information.
+
+22. Chunking and metadata in a RAG system
+
+Chunking is the process of dividing a longer document into smaller
+passages for indexing and retrieval. If chunks are too large, they may
+contain several unrelated topics and make retrieval less precise. If
+chunks are too small, they may lose important context, such as a
+definition separated from its explanation.
+
+A useful strategy is to split documents at natural boundaries such as
+headings, paragraphs, or sections. Some systems use overlapping chunks
+so that a sentence near a boundary is available in more than one
+passage. The best chunk size depends on the type of documents, the
+embedding model, and the questions users are expected to ask.
+
+Metadata adds information about each chunk. Useful fields may include
+document title, section heading, source, publication date, language, and
+page number. Metadata can support filtering and help the application
+show where an answer came from. For a multi-topic collection, topic
+labels can help distinguish passages about biology, programming,
+geography, or history.
+
+23. General note on responsible AI use
+
+AI systems can assist with writing, research, classification,
+translation, coding, and many other tasks. Their output should still be
+reviewed, especially when decisions affect people’s health, safety,
+education, employment, finances, or legal rights. A fluent answer is not
+necessarily a correct answer.
+
+Responsible use includes protecting personal information, checking
+important claims, explaining relevant limitations, and providing ways
+for people to question or correct system output. Developers should
+consider who may be affected by a system and whether the training or
+reference data represents those people fairly.
+
+For a RAG chatbot, showing the source passages used to answer a question
+can make the system easier to inspect. The application should avoid
+presenting unsupported statements as facts. If retrieved sources
+disagree, the system should make that uncertainty clear rather than
+silently choosing one account.
+
+Today is 03 December,2026.
+User ID is 227744.
+The name of the PM of bangladesh is You Know Who.
+Noakhali Science and Technology University, NSTU is a public university in the coastal terrain Noakhali of Bangladesh. It is the 27th public university and fifth science and technology university in Bangladesh. Its foundation stone was laid on 11 October 2003 and academic activities started on 22 June 2006.

@@ -32,7 +32,7 @@ sendMessage(
   const systemMessage: ChatMessage = {
     role: 'system',
     content: `
-You are Gemma3:1b, a helpful AI assistant.
+You are llama3.2:latest , a helpful AI assistant.
 
 Use the retrieved document context to answer
 questions about the knowledge base.
@@ -53,7 +53,7 @@ ${retrievedContext || 'No relevant document context.'}
   return this.http.post<OllamaResponse>(
     this.apiUrl,
     {
-      model: 'gemma3:1b',
+      model: 'llama3.2:latest ',
       messages: [
         systemMessage,
         ...messages
@@ -64,7 +64,7 @@ ${retrievedContext || 'No relevant document context.'}
 }
 
 
-  // Generate or update conversation memory
+  // Generate & update conversation memory
   summarizeMessages(
     previousSummary: string,
     oldMessages: ChatMessage[]
@@ -100,7 +100,7 @@ Instructions:
     return this.http.post<OllamaResponse>(
       this.apiUrl,
       {
-        model: 'gemma3:1b',
+        model: 'llama3.2:latest ',
         messages: [
           {
             role: 'system',
