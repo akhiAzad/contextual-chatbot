@@ -73,21 +73,31 @@
   <main class="main-content">
 
     <!-- TOP BAR -->
-    <header class="topbar">
+   <header class="topbar">
 
-      <button
-        type="button"
-        class="menu-btn"
-        aria-label="Toggle sidebar"
-        (click)="sidebarOpen = !sidebarOpen">
-        ☰
-      </button>
+  <button
+    type="button"
+    class="menu-btn"
+    aria-label="Toggle sidebar"
+    (click)="sidebarOpen = !sidebarOpen">
+    ☰
+  </button>
 
-      <span class="model-name">
-        llama3.2:latest 
-      </span>
+  <span class="model-name">
+    llama3.2:latest
+  </span>
 
-    </header>
+  <button
+    type="button"
+    class="logout-btn"
+    (click)="logout()"
+    [disabled]="isLoggingOut">
+
+    {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+
+  </button>
+
+</header>
 
     <!-- WELCOME SCREEN -->
     <div

@@ -19,6 +19,8 @@ export class AuthComponent {
   password = '';
 
   loading = false;
+  googleLoading = false;
+
   errorMessage = '';
   successMessage = '';
 
@@ -74,6 +76,45 @@ export class AuthComponent {
       this.loading = false;
     }
   }
+
+  async signInWithGoogle() {
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.googleLoading = true;
+
+    try {
+      const { error } =
+        await this.supabaseService.signInWithGoogle();
+      if (error) throw error;
+    } 
+    catch (error: unknown) {
+      this.errorMessage =
+        error instanceof Error
+          ? error.message
+          : 'Google sign-in failed.';
+
+      this.googleLoading = false;
+    }
+  }
+
+  async logout() {
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  try {
+    const { error } = await this.supabaseService.signOut();
+
+    if (error) throw error;
+
+    this.successMessage = 'Logged out successfully!';
+
+  } catch (error: unknown) {
+    this.errorMessage =
+      error instanceof Error
+        ? error.message
+        : 'Logout failed.';
+  }
+}
 
   toggleMode() {
     this.isLogin = !this.isLogin;

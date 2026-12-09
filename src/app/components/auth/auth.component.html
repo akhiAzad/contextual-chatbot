@@ -1,53 +1,101 @@
-
 <div class="auth-container">
 
-  <h2>{{ isLogin ? 'Login' : 'Create Account' }}</h2>
+  <h2>
+    {{ isLogin ? 'Login' : 'Create Account' }}
+  </h2>
 
   <form (ngSubmit)="submitForm()">
-
     <div>
-      <label>Email</label>
+      <label for="email">Email</label>
+
       <input
+        id="email"
         type="email"
         name="email"
         [(ngModel)]="email"
         placeholder="Enter your email"
+        autocomplete="email"
         required
       />
     </div>
 
     <div>
-      <label>Password</label>
+      <label for="password">Password</label>
+
       <input
+        id="password"
         type="password"
         name="password"
         [(ngModel)]="password"
         placeholder="Enter your password"
+        autocomplete="current-password"
         minlength="6"
         required
       />
     </div>
 
-    <button type="submit" [disabled]="loading">
-      {{ loading ? 'Please wait...' : (isLogin ? 'Login' : 'Sign Up') }}
-    </button>
+    <div>
+      <button
+        type="submit"
+        [disabled]="loading || googleLoading">
+
+        {{ loading
+            ? 'Please wait...'
+            : (isLogin ? 'Login' : 'Sign Up') }}
+
+      </button>
+    </div>
 
   </form>
 
-  <p *ngIf="errorMessage" class="error">
-    {{ errorMessage }}
-  </p>
+  <div class="auth-divider">
+    <span>OR</span>
+  </div>
 
-  <p *ngIf="successMessage" class="success">
-    {{ successMessage }}
-  </p>
+  <div class="google-login">
 
-  <p>
-    {{ isLogin ? "Don't have an account?" : 'Already have an account?' }}
+    <button
+      type="button"
+      (click)="signInWithGoogle()"
+      [disabled]="googleLoading || loading">
 
-    <button type="button" (click)="toggleMode()">
-      {{ isLogin ? 'Sign Up' : 'Login' }}
+      {{ googleLoading
+          ? 'Redirecting...'
+          : 'Continue with Google' }}
+
     </button>
+
+  </div>
+  <p
+    *ngIf="errorMessage"
+    class="error">
+
+    {{ errorMessage }}
+
+  </p>
+  <p
+    *ngIf="successMessage"
+    class="success">
+
+    {{ successMessage }}
+
+  </p>
+
+  <p class="auth-toggle">
+
+    {{ isLogin
+        ? "Don't have an account?"
+        : 'Already have an account?' }}
+
+    <button
+      type="button"
+      (click)="toggleMode()"
+      [disabled]="loading || googleLoading">
+
+      {{ isLogin ? 'Sign Up' : 'Login' }}
+
+    </button>
+
   </p>
 
 </div>

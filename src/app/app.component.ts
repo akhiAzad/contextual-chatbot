@@ -36,6 +36,7 @@ export class AppComponent implements AfterViewChecked, OnInit {
   errorMessage = '';
   sidebarOpen = false;
   isAuthenticated = false;
+  isLoggingOut = false;
 
   // Hybrid memory
   private readonly RECENT_MESSAGES = 10;
@@ -361,6 +362,30 @@ Prefer recent messages if information conflicts.
 
     this.saveHistory();
   }
+
+  async logout() {
+  this.isLoggingOut = true;
+
+  try {
+    const { error } = await this.supabaseService.signOut();
+
+    if (error) {
+      throw error;
+    }
+
+    this.isAuthenticated = false;
+    this.conversations = [];
+    // this.messages = [];
+    this.activeChatId = null;
+    this.userInput = '';
+
+  } catch (error: unknown) {
+    console.error('Logout failed:', error);
+
+  } finally {
+    this.isLoggingOut = false;
+  }
+}
 
   private saveHistory(): void {
 

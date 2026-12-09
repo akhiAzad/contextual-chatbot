@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_CONFIG } from '../config/supabase.config';
@@ -16,7 +17,6 @@ export class SupabaseService {
     );
   }
 
-
   async signUp(email: string, password: string) {
     return await this.supabase.auth.signUp({
       email,
@@ -31,6 +31,15 @@ export class SupabaseService {
     return await this.supabase.auth.signInWithPassword({
       email,
       password
+    });
+  }
+
+  async signInWithGoogle() {
+    return await this.supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: 'http://localhost:4200'
+      }
     });
   }
 
