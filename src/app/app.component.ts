@@ -1,12 +1,20 @@
-import {Component,AfterViewChecked,ElementRef,ViewChild} from '@angular/core';
+
+import {
+  Component,
+  AfterViewChecked,
+  ElementRef,
+  ViewChild,
+  OnInit
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import {ChatService,ChatMessage} from './services/chat.service';
-import { RagService } from './services/rag.service';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { OnInit } from '@angular/core';
+
+import { ChatService, ChatMessage } from './services/chat.service';
+import { RagService } from './services/rag.service';
 import { AuthComponent } from './components/auth/auth.component';
 import { SupabaseService } from './services/supabase.service';
 
@@ -14,8 +22,8 @@ interface Conversation {
   id: string;
   title: string;
   messages: ChatMessage[];
-  summary?: string;
-  summarizedCount?: number;
+  summary: string;
+  summarizedCount: number;
 }
 
 @Component({
@@ -38,7 +46,6 @@ export class AppComponent implements AfterViewChecked, OnInit {
   isAuthenticated = false;
   isLoggingOut = false;
 
-  // Hybrid memory
   private readonly RECENT_MESSAGES = 10;
   private readonly SUMMARY_BATCH_SIZE = 8;
 
@@ -47,33 +54,53 @@ export class AppComponent implements AfterViewChecked, OnInit {
 
   private lastScrollHeight = 0;
 
+  constructor(
+    private chatService: ChatService,
+    private ragService: RagService,
+    private supabaseService: SupabaseService
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+
+    const { data } = await this.supabaseService.supabase.auth.getSession();
+
+    this.isAuthenticated = !!data.session;
+
+    if (data.session) {
+      await this.loadConversations();
+    }
+
+    this.supabaseService.supabase.auth.onAuthStateChange(
+      (event, session) => {
+
+        this.isAuthenticated = !!session;
+
+        if (event === 'SIGNED_IN' && session) {
+          void this.loadConversations();
+        }
+
+        if (event === 'SIGNED_OUT') {
+          this.conversations = [];
+          this.activeChatId = null;
+        }
+      }
+    );
+  }
+
   ngAfterViewChecked(): void {
 
-    const container =
-      this.messagesContainer?.nativeElement;
+    const container = this.messagesContainer?.nativeElement;
 
     if (!container) {
       this.lastScrollHeight = 0;
       return;
     }
 
-    if (
-      container.scrollHeight !==
-      this.lastScrollHeight
-    ) {
+    if (container.scrollHeight !== this.lastScrollHeight) {
       container.scrollTop = container.scrollHeight;
-
       this.lastScrollHeight = container.scrollHeight;
     }
   }
-
- constructor(
-  private chatService: ChatService,
-  private ragService: RagService,
-  private supabaseService: SupabaseService
-) {
-  this.loadHistory();
-}
 
   renderMarkdown(content: string): string {
 
@@ -87,16 +114,43 @@ export class AppComponent implements AfterViewChecked, OnInit {
   }
 
   get activeChat(): Conversation | undefined {
-
     return this.conversations.find(
       chat => chat.id === this.activeChatId
     );
   }
 
   get messages(): ChatMessage[] {
-
     return this.activeChat?.messages ?? [];
   }
+
+  // LOAD CONVERSATIONS FROM SUPABASE
+
+  async loadConversations(): Promise<void> {
+
+    const { data, error } =
+      await this.supabaseService.getConversations();
+
+    if (error) {
+      console.error('Could not load conversations:', error);
+      return;
+    }
+
+    this.conversations = (data ?? []).map(row => ({
+      id: row.id,
+      title: row.title,
+      summary: row.summary,
+      summarizedCount: row.summarized_count,
+      messages: []
+    }));
+
+    if (this.conversations.length > 0) {
+      await this.openChat(this.conversations[0]);
+    } else {
+      this.activeChatId = null;
+    }
+  }
+
+  // CREATE A NEW CHAT VIEW
 
   newChat(): void {
 
@@ -106,50 +160,34 @@ export class AppComponent implements AfterViewChecked, OnInit {
     this.userInput = '';
     this.errorMessage = '';
     this.sidebarOpen = false;
-
     this.lastScrollHeight = 0;
-
-    this.saveHistory();
   }
 
+  // OPEN AN EXISTING CONVERSATION
 
-  openChat(chat: Conversation): void {
+  async openChat(chat: Conversation): Promise<void> {
 
     if (this.isLoading) return;
 
     this.activeChatId = chat.id;
     this.errorMessage = '';
     this.sidebarOpen = false;
-
     this.lastScrollHeight = 0;
 
-    this.saveHistory();
-  }
+    const { data, error } =
+      await this.supabaseService.getMessages(chat.id);
 
-  ngOnInit(): void {
-  this.supabaseService.supabase.auth.getSession()
-    .then(({ data, error }) => {
-
-      if (error) {
-        console.error('Session error:', error);
-        return;
-      }
-
-      this.isAuthenticated = !!data.session;
-
-    });
-
-  this.supabaseService.supabase.auth.onAuthStateChange(
-    (event, session) => {
-
-      this.isAuthenticated = !!session;
-
-      console.log('Auth event:', event);
-
+    if (error) {
+      console.error('Could not load messages:', error);
+      return;
     }
-  );
 
-}
+    chat.messages = (data ?? []).map(row => ({
+      role: row.role as 'user' | 'assistant',
+      content: row.content,
+      timestamp: row.created_at
+    }));
+  }
 
   formatTime(timestamp?: string): string {
 
@@ -166,9 +204,9 @@ export class AppComponent implements AfterViewChecked, OnInit {
     });
   }
 
-  private async updateMemory(
-    chat: Conversation
-  ): Promise<void> {
+  // UPDATE CONVERSATION MEMORY
+
+  private async updateMemory(chat: Conversation): Promise<void> {
 
     let count = chat.summarizedCount ?? 0;
 
@@ -182,15 +220,10 @@ export class AppComponent implements AfterViewChecked, OnInit {
         chat.messages.length - this.RECENT_MESSAGES
       );
 
-      // Select messages not already summarized
-      const oldMessages = chat.messages.slice(
-        count,
-        end
-      );
+      const oldMessages = chat.messages.slice(count, end);
 
       if (oldMessages.length === 0) break;
 
-      // Ask llama to update the summary
       const response = await firstValueFrom(
         this.chatService.summarizeMessages(
           chat.summary ?? '',
@@ -198,37 +231,41 @@ export class AppComponent implements AfterViewChecked, OnInit {
         )
       );
 
-      const updatedSummary =
-        response.message.content.trim();
+      const updatedSummary = response.message.content.trim();
 
       if (!updatedSummary) {
-        throw new Error(
-          'llama3.2:latest returned an empty memory summary'
-        );
+        throw new Error('The model returned an empty summary.');
       }
 
       chat.summary = updatedSummary;
       count = end;
       chat.summarizedCount = count;
-      this.saveHistory();
 
-      console.log(
-        'Memory updated. Summarized messages:',
+      await this.supabaseService.updateConversationSummary(
+        chat.id,
+        chat.summary,
         count
       );
+
+      console.log('Memory updated. Summarized messages:', count);
     }
   }
+
+  // BUILD CONTEXT FOR OLLAMA
 
   private buildContext(chat: Conversation): ChatMessage[] {
 
     const count = chat.summarizedCount ?? 0;
+
     const unsummarizedMessages = chat.messages.slice(count);
-    const recentMessages = unsummarizedMessages.slice(-(this.RECENT_MESSAGES +this.SUMMARY_BATCH_SIZE));
+
+    const recentMessages = unsummarizedMessages.slice(
+      -(this.RECENT_MESSAGES + this.SUMMARY_BATCH_SIZE)
+    );
 
     const context: ChatMessage[] = [];
 
     if (chat.summary) {
-
       context.push({
         role: 'system',
         content: `
@@ -242,11 +279,12 @@ Prefer recent messages if information conflicts.
       });
     }
 
-    // Add short-term conversation memory
     context.push(...recentMessages);
 
     return context;
   }
+
+  // SEND MESSAGE
 
   async sendMessage(): Promise<void> {
 
@@ -254,52 +292,71 @@ Prefer recent messages if information conflicts.
 
     if (!text || this.isLoading) return;
 
-    // Create a conversation if none is active
-    if (!this.activeChat) {
-
-      const newConversation: Conversation = {
-        id: crypto.randomUUID(),
-        title: text.slice(0, 35),
-        messages: [],
-        summary: '',
-        summarizedCount: 0
-      };
-
-      this.conversations.unshift(newConversation);
-
-      this.activeChatId = newConversation.id;
-    }
-
-    const chat = this.activeChat!;
-
-    //Save user question
-    chat.messages.push({
-      role: 'user',
-      content: text,
-      timestamp: new Date().toISOString()
-    });
-
-    this.userInput = '';
-    this.errorMessage = '';
     this.isLoading = true;
-
-    this.saveHistory();
+    this.errorMessage = '';
+    this.userInput = '';
 
     try {
 
-      try {
+      let chat = this.activeChat;
 
-        await this.updateMemory(chat);
+      // Create conversation (new chat)
+      if (!chat) {
 
-      } 
-      catch (memoryError) {
+        const { data, error } =
+          await this.supabaseService.createConversation(
+            text.slice(0, 35)
+          );
 
-        console.warn('Memory summarization failed:',memoryError);
+        if (error || !data) {
+          throw error ?? new Error('Could not create conversation.');
+        }
+
+        chat = {
+          id: data.id,
+          title: data.title,
+          messages: [],
+          summary: data.summary,
+          summarizedCount: data.summarized_count
+        };
+
+        this.conversations.unshift(chat);
+        this.activeChatId = chat.id;
       }
 
+      // Add user's message to the interface
+      const userMessage: ChatMessage = {
+        role: 'user',
+        content: text,
+        timestamp: new Date().toISOString()
+      };
+
+      chat.messages.push(userMessage);
+
+      // Save user's message in database
+      const { error: userMessageError } =
+        await this.supabaseService.addMessage(
+          chat.id,
+          'user',
+          text,
+          chat.messages.length - 1
+        );
+
+      if (userMessageError) {
+        throw userMessageError;
+      }
+
+      // Update conversation memory
+      try {
+        await this.updateMemory(chat);
+      } catch (memoryError) {
+        console.warn('Memory summarization failed:', memoryError);
+      }
+
+      // Retrieve conversation and document context
       const conversationContext = this.buildContext(chat);
+
       const relevantChunks = await this.ragService.retrieve(text, 3);
-      console.log('Retrieved RAG chunks:', relevantChunks);
 
       const retrievedContext = relevantChunks
         .map((chunk, index) =>
@@ -307,8 +364,7 @@ Prefer recent messages if information conflicts.
         )
         .join('\n\n');
 
-      // REQUEST llama RESPONSE
-
+      // Get response from Ollama
       const response = await firstValueFrom(
         this.chatService.sendMessage(
           conversationContext,
@@ -316,141 +372,93 @@ Prefer recent messages if information conflicts.
         )
       );
 
-      // SAVE AI RESPONSE
-      chat.messages.push({
+      // Add assistant response to interface
+      const assistantMessage: ChatMessage = {
         role: 'assistant',
         content: response.message.content,
         timestamp: new Date().toISOString()
-      });
+      };
 
-      // SAVE COMPLETE HISTORY
+      chat.messages.push(assistantMessage);
 
-      this.saveHistory();
+      // Save assistant response in database
+      const { error: assistantMessageError } =
+        await this.supabaseService.addMessage(
+          chat.id,
+          'assistant',
+          assistantMessage.content,
+          chat.messages.length - 1
+        );
 
-    } catch (error) {
+      if (assistantMessageError) {
+        throw assistantMessageError;
+      }
 
-      console.error(
-        'Chatbot error:',
-        error
-      );
+    } 
+    catch (error) {
 
-      this.errorMessage =
-        'Unable to generate a response. ' +
-        'Please check Ollama and your knowledge base.';
+  console.error('Chatbot error:', error);
 
-    } finally {
+  this.userInput = text;
 
+  this.errorMessage =
+    'Unable to generate a response. Please check the browser console for details.';
+
+}
+ finally {
       this.isLoading = false;
     }
   }
 
   // DELETE CONVERSATION
-  deleteChat(id: string): void {
+
+  async deleteChat(id: string): Promise<void> {
 
     if (this.isLoading) return;
 
-    this.conversations =
-      this.conversations.filter(
-        chat => chat.id !== id
-      );
+    const { error } =
+      await this.supabaseService.deleteConversation(id);
+
+    if (error) {
+      console.error('Could not delete conversation:', error);
+      return;
+    }
+
+    this.conversations = this.conversations.filter(
+      chat => chat.id !== id
+    );
 
     if (this.activeChatId === id) {
       this.activeChatId = null;
     }
 
     this.lastScrollHeight = 0;
-
-    this.saveHistory();
   }
 
-  async logout() {
-  this.isLoggingOut = true;
+  // LOGOUT
 
-  try {
-    const { error } = await this.supabaseService.signOut();
+  async logout(): Promise<void> {
 
-    if (error) {
-      throw error;
-    }
-
-    this.isAuthenticated = false;
-    this.conversations = [];
-    // this.messages = [];
-    this.activeChatId = null;
-    this.userInput = '';
-
-  } catch (error: unknown) {
-    console.error('Logout failed:', error);
-
-  } finally {
-    this.isLoggingOut = false;
-  }
-}
-
-  private saveHistory(): void {
+    this.isLoggingOut = true;
 
     try {
+      const { error } = await this.supabaseService.signOut();
 
-      localStorage.setItem(
-        'llama-conversations',
-        JSON.stringify(this.conversations)
-      );
-
-      if (this.activeChatId) {
-
-        localStorage.setItem(
-          'llama-active-chat',
-          this.activeChatId
-        );
-
-      } else {
-
-        localStorage.removeItem(
-          'llama-active-chat'
-        );
+      if (error) {
+        throw error;
       }
 
-    } catch (error) {
-
-      console.error(
-        'Could not save chat history:',
-        error
-      );
-    }
-  }
-
-  private loadHistory(): void {
-
-    try {
-
-      const stored = localStorage.getItem(
-        'llama-conversations'
-      );
-
-      this.conversations = stored
-        ? JSON.parse(stored)
-        : [];
-
-      const savedId = localStorage.getItem(
-        'llama-active-chat'
-      );
-
-      this.activeChatId =
-        this.conversations.some(
-          chat => chat.id === savedId
-        )
-          ? savedId
-          : null;
-
-    } catch (error) {
-
-      console.error(
-        'Could not load chat history:',
-        error
-      );
-
+      this.isAuthenticated = false;
       this.conversations = [];
       this.activeChatId = null;
+      this.userInput = '';
+
+    } catch (error) {
+      console.error('Logout failed:', error);
+
+    } finally {
+      this.isLoggingOut = false;
     }
   }
+
 }

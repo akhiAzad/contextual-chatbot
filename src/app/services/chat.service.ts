@@ -53,7 +53,7 @@ ${retrievedContext || 'No relevant document context.'}
   return this.http.post<OllamaResponse>(
     this.apiUrl,
     {
-      model: 'llama3.2:latest ',
+      model:'llama3.2:latest',
       messages: [
         systemMessage,
         ...messages
@@ -100,7 +100,7 @@ Instructions:
     return this.http.post<OllamaResponse>(
       this.apiUrl,
       {
-        model: 'llama3.2:latest ',
+        model:'llama3.2:latest',
         messages: [
           {
             role: 'system',
