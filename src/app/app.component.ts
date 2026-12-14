@@ -130,10 +130,16 @@ export class AppComponent implements AfterViewChecked, OnInit {
     const { data, error } =
       await this.supabaseService.getConversations();
 
-    if (error) {
-      console.error('Could not load conversations:', error);
-      return;
-    }
+   if (error) {
+  console.error('Supabase error:', {
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+    code: error.code
+  });
+
+  return;
+}
 
     this.conversations = (data ?? []).map(row => ({
       id: row.id,
