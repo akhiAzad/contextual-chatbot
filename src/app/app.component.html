@@ -1,3 +1,4 @@
+
 <ng-container *ngIf="isAuthenticated; else authPage">
 
 <div class="app-layout">
@@ -17,10 +18,8 @@
         type="button"
         class="new-chat-btn"
         (click)="newChat()">
-
         <span class="new-chat-icon">✎</span>
         <span>New chat</span>
-
       </button>
     </div>
 
@@ -45,9 +44,7 @@
           class="chat-title"
           (click)="openChat(chat)"
           [title]="chat.title">
-
-         <li>{{ chat.title }} </li>
-
+          <li>{{ chat.title }}</li>
         </button>
 
         <button
@@ -56,9 +53,7 @@
           title="Delete conversation"
           aria-label="Delete conversation"
           (click)="deleteChat(chat.id)">
-
           ×
-
         </button>
 
       </div>
@@ -71,31 +66,36 @@
   <main class="main-content">
 
     <!-- TOP BAR -->
-   <header class="topbar">
+    <header class="topbar">
 
-  <button
-    type="button"
-    class="menu-btn"
-    aria-label="Toggle sidebar"
-    (click)="sidebarOpen = !sidebarOpen">
-    ☰
-  </button>
+      <button
+        type="button"
+        class="menu-btn"
+        aria-label="Toggle sidebar"
+        (click)="sidebarOpen = !sidebarOpen">
+        ☰
+      </button>
 
-  <span class="model-name">
-    llama3.2:latest
-  </span>
+      <span class="model-name">
+        llama3.2:latest
+      </span>
 
-  <button
-    type="button"
-    class="logout-btn"
-    (click)="logout()"
-    [disabled]="isLoggingOut">
+      <button
+        type="button"
+        class="logout-btn"
+        (click)="connectGoogleCalendar()">
+        Connect Google Calendar
+      </button>
 
-    {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+      <button
+        type="button"
+        class="logout-btn"
+        (click)="logout()"
+        [disabled]="isLoggingOut">
+        {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+      </button>
 
-  </button>
-
-</header>
+    </header>
 
     <!-- WELCOME SCREEN -->
     <div
@@ -123,9 +123,7 @@
           class="send-btn"
           aria-label="Send message"
           [disabled]="!userInput.trim() || isLoading">
-
           ↑
-
         </button>
 
       </form>
@@ -135,12 +133,10 @@
     <!-- CONVERSATION SCREEN -->
     <ng-container *ngIf="messages.length > 0">
 
-      <!-- SCROLLABLE MESSAGE AREA -->
       <div
         class="messages-container"
         #messagesContainer>
 
-        <!-- MESSAGES -->
         <div
           *ngFor="let message of messages"
           class="message-row"
@@ -148,25 +144,19 @@
 
           <div class="message-wrapper">
 
-            <!-- SENDER NAME -->
             <div class="message-sender">
-
               {{ message.role === 'user' ? 'User' : 'llama3.2:latest ' }}
-
             </div>
 
-           
             <div
               class="message-bubble"
               [class.user-bubble]="message.role === 'user'"
               [class.ai-bubble]="message.role === 'assistant'">
 
-              <!-- User message: plain text -->
               <ng-container *ngIf="message.role === 'user'">
                 {{ message.content }}
               </ng-container>
 
-              <!-- llama response: rendered Markdown -->
               <div
                 *ngIf="message.role === 'assistant'"
                 class="markdown-content"
@@ -175,38 +165,27 @@
 
             </div>
 
-
-            <!-- MESSAGE TIMESTAMP -->
             <div
               class="message-time"
               *ngIf="message.timestamp">
-
               {{ formatTime(message.timestamp) }}
-
             </div>
 
           </div>
 
         </div>
 
-        <!-- LOADING INDICATOR -->
         <div
           class="loading"
           *ngIf="isLoading">
-
           <span class="spinner"></span>
-
           <span>llama3.2:latest is thinking...</span>
-
         </div>
 
-        <!-- ERROR MESSAGE -->
         <div
           class="error"
           *ngIf="errorMessage">
-
           {{ errorMessage }}
-
         </div>
 
       </div>
@@ -233,9 +212,7 @@
             class="send-btn"
             aria-label="Send message"
             [disabled]="!userInput.trim() || isLoading">
-
             ↑
-
           </button>
 
         </form>
@@ -257,10 +234,3 @@
 <ng-template #authPage>
   <app-auth></app-auth>
 </ng-template>
-
-
-
-
-
-
-

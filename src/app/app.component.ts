@@ -17,6 +17,7 @@ import { ChatService, ChatMessage } from './services/chat.service';
 import { RagService } from './services/rag.service';
 import { AuthComponent } from './components/auth/auth.component';
 import { SupabaseService } from './services/supabase.service';
+import { GoogleCalendarService } from './services/google-calendar.service';
 
 interface Conversation {
   id: string;
@@ -57,7 +58,8 @@ export class AppComponent implements AfterViewChecked, OnInit {
   constructor(
     private chatService: ChatService,
     private ragService: RagService,
-    private supabaseService: SupabaseService
+    private supabaseService: SupabaseService,
+    private googleCalendarService: GoogleCalendarService
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -130,16 +132,16 @@ export class AppComponent implements AfterViewChecked, OnInit {
     const { data, error } =
       await this.supabaseService.getConversations();
 
-   if (error) {
-  console.error('Supabase error:', {
-    message: error.message,
-    details: error.details,
-    hint: error.hint,
-    code: error.code
-  });
+    if (error) {
+      console.error('Supabase error:', {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code
+      });
 
-  return;
-}
+      return;
+    }
 
     this.conversations = (data ?? []).map(row => ({
       id: row.id,
@@ -290,6 +292,71 @@ Prefer recent messages if information conflicts.
     return context;
   }
 
+  // CONNECT GOOGLE CALENDAR
+
+  async connectGoogleCalendar(): Promise<void> {
+
+    try {
+      await this.googleCalendarService.connectGoogleCalendar();
+
+    } catch (error: any) {
+      console.error('Google Calendar connection failed:', error);
+      this.errorMessage = error.message || 'Could not connect Google Calendar.';
+    }
+  }
+
+  // CHECK WHETHER THE USER IS ASKING ABOUT THEIR SCHEDULE
+
+  private isCalendarQuestion(text: string): boolean {
+
+    const keywords = [
+      'schedule',
+      'calendar',
+      'appointment',
+      'meeting',
+      'events',
+      'event',
+      'task',
+      'tasks',
+      'to-do',
+      'todo',
+      'what do i have today',
+      'what is on my calendar',
+      'what am i doing today',
+      'what are my plans today',
+      'what should i do today'
+    ];
+
+    const question = text.toLowerCase();
+
+    return keywords.some(keyword => question.includes(keyword));
+  }
+
+  // GET CALENDAR EVENTS AS CHATBOT CONTEXT
+
+  private async getCalendarContext(text: string): Promise<string> {
+
+    if (!this.isCalendarQuestion(text)) {
+      return '';
+    }
+
+    const events = await this.googleCalendarService.getTodayEvents();
+
+    if (!events || events.length === 0) {
+      return 'The user has no events scheduled for today.';
+    }
+
+    return 'The user has these Google Calendar events scheduled for today:\n' +
+      events.map((event: any) => {
+
+        const start = event.start?.dateTime || event.start?.date || 'Unknown time';
+        const end = event.end?.dateTime || event.end?.date || '';
+
+        return `- ${event.summary || 'Untitled event'}: ${start} to ${end}`;
+
+      }).join('\n');
+  }
+
   // SEND MESSAGE
 
   async sendMessage(): Promise<void> {
@@ -306,7 +373,8 @@ Prefer recent messages if information conflicts.
 
       let chat = this.activeChat;
 
-      // Create conversation (new chat)
+      // CREATE CONVERSATION
+
       if (!chat) {
 
         const { data, error } =
@@ -330,7 +398,8 @@ Prefer recent messages if information conflicts.
         this.activeChatId = chat.id;
       }
 
-      // Add user's message to the interface
+      // ADD USER MESSAGE
+
       const userMessage: ChatMessage = {
         role: 'user',
         content: text,
@@ -339,7 +408,8 @@ Prefer recent messages if information conflicts.
 
       chat.messages.push(userMessage);
 
-      // Save user's message in database
+      // SAVE USER MESSAGE IN DATABASE
+
       const { error: userMessageError } =
         await this.supabaseService.addMessage(
           chat.id,
@@ -352,15 +422,20 @@ Prefer recent messages if information conflicts.
         throw userMessageError;
       }
 
-      // Update conversation memory
+      // UPDATE CONVERSATION MEMORY
+
       try {
         await this.updateMemory(chat);
+
       } catch (memoryError) {
         console.warn('Memory summarization failed:', memoryError);
       }
 
-      // Retrieve conversation and document context
+      // GET CONVERSATION CONTEXT
+
       const conversationContext = this.buildContext(chat);
+
+      // GET DOCUMENT CONTEXT
 
       const relevantChunks = await this.ragService.retrieve(text, 3);
 
@@ -370,15 +445,29 @@ Prefer recent messages if information conflicts.
         )
         .join('\n\n');
 
-      // Get response from Ollama
+      // GET GOOGLE CALENDAR CONTEXT
+
+      const calendarContext = await this.getCalendarContext(text);
+
+      const finalContext = `
+DOCUMENT CONTEXT:
+${retrievedContext || 'No relevant documents found.'}
+
+GOOGLE CALENDAR CONTEXT:
+${calendarContext || 'No calendar information retrieved.'}
+`;
+
+      // GET RESPONSE FROM OLLAMA
+
       const response = await firstValueFrom(
         this.chatService.sendMessage(
           conversationContext,
-          retrievedContext
+          finalContext
         )
       );
 
-      // Add assistant response to interface
+      // ADD ASSISTANT RESPONSE
+
       const assistantMessage: ChatMessage = {
         role: 'assistant',
         content: response.message.content,
@@ -387,7 +476,8 @@ Prefer recent messages if information conflicts.
 
       chat.messages.push(assistantMessage);
 
-      // Save assistant response in database
+      // SAVE ASSISTANT MESSAGE IN DATABASE
+
       const { error: assistantMessageError } =
         await this.supabaseService.addMessage(
           chat.id,
@@ -400,18 +490,16 @@ Prefer recent messages if information conflicts.
         throw assistantMessageError;
       }
 
-    } 
-    catch (error) {
+    } catch (error) {
 
-  console.error('Chatbot error:', error);
+      console.error('Chatbot error:', error);
 
-  this.userInput = text;
+      this.userInput = text;
 
-  this.errorMessage =
-    'Unable to generate a response. Please check the browser console for details.';
+      this.errorMessage =
+        'Unable to generate a response. Please check the browser console for details.';
 
-}
- finally {
+    } finally {
       this.isLoading = false;
     }
   }
@@ -448,6 +536,7 @@ Prefer recent messages if information conflicts.
     this.isLoggingOut = true;
 
     try {
+
       const { error } = await this.supabaseService.signOut();
 
       if (error) {
