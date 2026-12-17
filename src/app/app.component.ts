@@ -261,22 +261,42 @@ export class AppComponent implements AfterViewChecked, OnInit {
 
   // BUILD CONTEXT FOR OLLAMA
 
-  private buildContext(chat: Conversation): ChatMessage[] {
+ 
+private buildContext(chat: Conversation): ChatMessage[] {
 
-    const count = chat.summarizedCount ?? 0;
+  const count = chat.summarizedCount ?? 0;
 
-    const unsummarizedMessages = chat.messages.slice(count);
+  const unsummarizedMessages = chat.messages.slice(count);
 
-    const recentMessages = unsummarizedMessages.slice(
-      -(this.RECENT_MESSAGES + this.SUMMARY_BATCH_SIZE)
-    );
+  // Remove previous incorrect calculator responses
+  const validMessages = unsummarizedMessages.filter(message => {
 
-    const context: ChatMessage[] = [];
+    if (message.role !== 'assistant') {
+      return true;
+    }
 
-    if (chat.summary) {
-      context.push({
-        role: 'system',
-        content: `
+    const content = message.content.trim();
+
+    if (
+      content.includes('"name":"calculate"') ||
+      content.includes('"parameters"') && content.includes('"expression"')
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+
+  const recentMessages = validMessages.slice(
+    -(this.RECENT_MESSAGES + this.SUMMARY_BATCH_SIZE)
+  );
+
+  const context: ChatMessage[] = [];
+
+  if (chat.summary) {
+    context.push({
+      role: 'system',
+      content: `
 Summary of earlier conversation:
 
 ${chat.summary}
@@ -284,13 +304,13 @@ ${chat.summary}
 Use this summary when relevant.
 Prefer recent messages if information conflicts.
 `
-      });
-    }
-
-    context.push(...recentMessages);
-
-    return context;
+    });
   }
+
+  context.push(...recentMessages);
+
+  return context;
+}
 
   // CONNECT GOOGLE CALENDAR
 
@@ -379,7 +399,7 @@ Prefer recent messages if information conflicts.
 
         const { data, error } =
           await this.supabaseService.createConversation(
-            text.slice(0, 35)
+            text.slice(0, 20)
           );
 
         if (error || !data) {
