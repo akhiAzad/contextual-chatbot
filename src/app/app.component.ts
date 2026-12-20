@@ -465,17 +465,10 @@ Prefer recent messages if information conflicts.
         )
         .join('\n\n');
 
-      // GET GOOGLE CALENDAR CONTEXT
+      // PASS DOCUMENT CONTEXT TO OLLAMA
 
-      const calendarContext = await this.getCalendarContext(text);
-
-      const finalContext = `
-DOCUMENT CONTEXT:
-${retrievedContext || 'No relevant documents found.'}
-
-GOOGLE CALENDAR CONTEXT:
-${calendarContext || 'No calendar information retrieved.'}
-`;
+      const finalContext =
+      retrievedContext || 'No relevant documents found.';
 
       // GET RESPONSE FROM OLLAMA
 

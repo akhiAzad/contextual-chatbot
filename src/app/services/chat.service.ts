@@ -1,8 +1,9 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of, switchMap } from 'rxjs';
+import { Observable, of, from, switchMap } from 'rxjs';
 import { ToolService } from './tool.service';
+import { GoogleCalendarService } from './google-calendar.service';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -11,6 +12,7 @@ export interface ChatMessage {
   tool_name?: string;
 
   tool_calls?: {
+    id?: string;
     function: {
       name: string;
       arguments: {
@@ -34,10 +36,9 @@ export class ChatService {
 
   constructor(
     private http: HttpClient,
-    private toolService: ToolService
+    private toolService: ToolService,
+    private googleCalendarService: GoogleCalendarService
   ) {}
-
-  // Generate a chatbot response and handle calculator tool calls
 
   sendMessage(
     messages: ChatMessage[],
@@ -49,66 +50,52 @@ export class ChatService {
       content: `
 You are llama3.2:latest, a helpful AI assistant.
 
-You may receive three types of additional information:
+You have access to the following tools.
 
-1. DOCUMENT CONTEXT:
-This comes from the user's RAG knowledge base.
-Use it when answering questions about documents.
+1. CALCULATOR TOOL: calculate
 
-2. GOOGLE CALENDAR CONTEXT:
-This contains the user's actual calendar events.
-Use it when answering questions about schedules,
-meetings, appointments, and daily tasks.
+Use this tool when the user requests a mathematical
+calculation.
 
-3. CALCULATOR TOOL:
-
-Use the calculator tool ONLY when the user explicitly
-asks for a mathematical calculation.
-
-Examples that REQUIRE the calculator:
+Examples:
 - What is 250 multiplied by 35?
 - Calculate 15% of 800.
 - What is 500 minus 175?
 - What is the square root of 144?
 
-Examples that MUST NOT use the calculator:
-- What is the capital of Bangladesh?
-- What is photosynthesis?
-- Explain artificial intelligence.
-- Who is Albert Einstein?
+Do not use it for factual questions or general explanations.
 
-For questions that do not require mathematical
-calculations, answer normally without calling any tool.
+2. GOOGLE CALENDAR TOOL: get_today_events
 
-Never use the calculator to answer factual questions.
-Never pass words, names, or places to the calculator.
+Use this tool when the user asks about their Google
+Calendar events scheduled for TODAY.
 
+Examples:
+- What meetings do I have today?
+- What is my next event today?
+- Do I have any appointments today?
+- Show me today's calendar events.
 
-IMPORTANT RULES:
-- Use the relevant context to answer the user's question.
-- Do not confuse document information with calendar information.
-- If calendar events are provided, use them to answer schedule questions.
-- If document information is missing, say you could not find it in the documents.
-- Never invent events or document facts.
-- Explain calculator results clearly.
+Do not use this tool for general questions or questions
+unrelated to the user's calendar.
 
-RETRIEVED INFORMATION:
-${retrievedContext || 'No additional information available.'}
+IMPORTANT:
+- You decide which tool is necessary based on the user's question.
+- You may call the calculator, the calendar tool, or neither.
+- Do not invent tool results.
+- After receiving a tool result, use it to answer the user.
+- If the requested information is unavailable, explain that clearly.
+- The calendar tool currently retrieves today's events only.
+
+DOCUMENT CONTEXT:
+Use this information when relevant to questions about
+the user's documents.
+
+${retrievedContext || 'No relevant document information available.'}
 `
     };
 
-    const lastUserMessage = [...messages]
-  .reverse()
-  .find(message => message.role === 'user')?.content ?? '';
-
-const needsCalculator =
-  /\d\s*[+\-*/%^]\s*\d/.test(lastUserMessage) ||
-  (
-    /\d/.test(lastUserMessage) &&
-    /\b(calculate|compute|multiply|multiplied|times|divide|divided|plus|minus|subtract|addition|percentage|percent|square root|power)\b/i.test(lastUserMessage)
-  );
-
-    // Tell Ollama what the calculator tool does
+    // Tool 1: Calculator
 
     const calculatorTool = {
       type: 'function',
@@ -128,7 +115,23 @@ const needsCalculator =
       }
     };
 
-    // First request: Send the question and calculator tool to Ollama
+    // Tool 2: Google Calendar
+
+    const calendarTool = {
+      type: 'function',
+      function: {
+        name: 'get_today_events',
+        description: "Get the authenticated user's Google Calendar events scheduled for today. Use this for questions about today's meetings, appointments, and schedule.",
+        parameters: {
+          type: 'object',
+          properties: {},
+          required: []
+        }
+      }
+    };
+
+    // Send both tools to Ollama.
+    // Ollama decides which tool, if any, should be called.
 
     return this.http.post<OllamaResponse>(
       this.apiUrl,
@@ -138,88 +141,120 @@ const needsCalculator =
           systemMessage,
           ...messages
         ],
-       tools: needsCalculator ? [calculatorTool] : [],
+        tools: [
+          calculatorTool,
+          calendarTool
+        ],
         stream: false
       }
     ).pipe(
 
       switchMap(response => {
 
-        // Check whether Ollama requested a tool
-
         const toolCalls = response.message.tool_calls;
 
-        // If no tool is requested, return the normal response
+        // No tool requested. Return the normal response.
 
         if (!toolCalls || toolCalls.length === 0) {
           return of(response);
         }
 
-        // Execute the requested tools
+        // Execute the tools requested by Ollama.
 
-        const toolResults: ChatMessage[] = toolCalls.map(toolCall => {
+        const executeToolCalls = async (): Promise<ChatMessage[]> => {
 
-          let result: string;
+          const results = await Promise.all(
 
-          try {
+            toolCalls.map(async toolCall => {
 
-            if (toolCall.function.name !== 'calculate') {
-              throw new Error('Unknown tool');
-            }
+              let result: string;
 
-            const expression = toolCall.function.arguments.expression;
+              try {
 
-            if (!expression) {
-              throw new Error('Missing mathematical expression');
-            }
+                const toolName = toolCall.function.name;
 
-            if (!/^[0-9+\-*/().%^%\s]+$/.test(expression)) {
-              throw new Error('Calculator only accepts mathematical expressions');
-            }
+                if (toolName === 'calculate') {
 
-            const answer = this.toolService.calculate(expression);
+                  const expression =
+                    toolCall.function.arguments.expression;
 
-            result = String(answer);
+                  if (!expression) {
+                    throw new Error('Missing mathematical expression');
+                  }
 
-          } catch (error) {
+                  if (!/^[0-9+\-*/().%^%\s]+$/.test(expression)) {
+                    throw new Error(
+                      'Calculator only accepts mathematical expressions'
+                    );
+                  }
 
-            result = error instanceof Error
-              ? `Calculation error: ${error.message}`
-              : 'Calculation failed';
+                  const answer =
+                    this.toolService.calculate(expression);
 
-          }
+                  result = String(answer);
 
-          return {
-            role: 'tool',
-            tool_name: toolCall.function.name,
-            content: result
-          };
+                } else if (toolName === 'get_today_events') {
 
-        });
+                  const events =
+                    await this.googleCalendarService.getTodayEvents();
 
-        // Second request: Send the calculator result back to Ollama
+                  result = JSON.stringify(events);
 
-        return this.http.post<OllamaResponse>(
-          this.apiUrl,
-          {
-            model: 'llama3.2:latest',
-            messages: [
-              systemMessage,
-              ...messages,
-              response.message,
-              ...toolResults
-            ],
-            stream: false
-          }
+                } else {
+
+                  throw new Error(`Unknown tool: ${toolName}`);
+
+                }
+
+              } catch (error) {
+
+                result = error instanceof Error
+                  ? `Tool error: ${error.message}`
+                  : 'Tool execution failed';
+
+              }
+
+              return {
+                role: 'tool' as const,
+                tool_name: toolCall.function.name,
+                content: result
+              };
+
+            })
+
+          );
+
+          return results;
+        };
+
+        // Wait for tool execution, then send results back to Ollama.
+
+        return from(executeToolCalls()).pipe(
+
+          switchMap(toolResults => {
+
+            return this.http.post<OllamaResponse>(
+              this.apiUrl,
+              {
+                model: 'llama3.2:latest',
+                messages: [
+                  systemMessage,
+                  ...messages,
+                  response.message,
+                  ...toolResults
+                ],
+                stream: false
+              }
+            );
+
+          })
+
         );
 
       })
 
     );
   }
-
-
-  // Generate & update conversation memory
 
   summarizeMessages(
     previousSummary: string,
