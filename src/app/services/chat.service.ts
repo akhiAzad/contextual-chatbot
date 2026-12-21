@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, from, switchMap } from 'rxjs';
 import { ToolService } from './tool.service';
 import { GoogleCalendarService } from './google-calendar.service';
+import { DatabaseToolService } from './database-tool.service';
+import { environment } from '../../environments/environment';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
@@ -15,9 +17,7 @@ export interface ChatMessage {
     id?: string;
     function: {
       name: string;
-      arguments: {
-        expression?: string;
-      };
+      arguments: Record<string, unknown>;
     };
   }[];
 }
@@ -32,12 +32,13 @@ export interface OllamaResponse {
 })
 export class ChatService {
 
-  private apiUrl = '/ollama/api/chat';
+  private apiUrl = environment.ollamaUrl;
 
   constructor(
     private http: HttpClient,
     private toolService: ToolService,
-    private googleCalendarService: GoogleCalendarService
+    private googleCalendarService: GoogleCalendarService,
+    private databaseToolService: DatabaseToolService
   ) {}
 
   sendMessage(
@@ -48,14 +49,13 @@ export class ChatService {
     const systemMessage: ChatMessage = {
       role: 'system',
       content: `
-You are llama3.2:latest, a helpful AI assistant.
+You are a helpful AI assistant.
 
 You have access to the following tools.
 
 1. CALCULATOR TOOL: calculate
 
-Use this tool when the user requests a mathematical
-calculation.
+Use this tool when the user requests a mathematical calculation.
 
 Examples:
 - What is 250 multiplied by 35?
@@ -67,8 +67,7 @@ Do not use it for factual questions or general explanations.
 
 2. GOOGLE CALENDAR TOOL: get_today_events
 
-Use this tool when the user asks about their Google
-Calendar events scheduled for TODAY.
+Use this tool when the user asks about their Google Calendar events scheduled for TODAY.
 
 Examples:
 - What meetings do I have today?
@@ -76,20 +75,93 @@ Examples:
 - Do I have any appointments today?
 - Show me today's calendar events.
 
-Do not use this tool for general questions or questions
-unrelated to the user's calendar.
+Do not use this tool for unrelated questions.
 
-IMPORTANT:
-- You decide which tool is necessary based on the user's question.
-- You may call the calculator, the calendar tool, or neither.
+The calendar tool currently retrieves today's events only.
+
+3. DATABASE READ TOOL: readDatabase
+
+Use this tool when the user asks questions that require reading information from the database.
+
+You can:
+- Retrieve records from a table.
+- Select specific columns.
+- Filter records.
+- Count records.
+
+Available tables and columns:
+
+departments:
+- dept_id
+- dept_name
+- building
+
+students:
+- student_id
+- full_name
+- email
+- enrollment_year
+- dept_id
+
+courses:
+- course_id
+- course_code
+- title
+- dept_id
+
+enrollments:
+- student_id
+- course_id
+- semester
+- grade
+
+Use operation "count" to count records.
+
+Use operation "select" to retrieve records.
+
+For filtering, use:
+- eq: equal
+- neq: not equal
+- gt: greater than
+- gte: greater than or equal
+- lt: less than
+- lte: less than or equal
+- ilike: case-insensitive text matching
+
+Examples:
+- How many students are there?
+- Show all courses.
+- Find students enrolled in 2024.
+- Show students whose names contain Nadia.
+- Find students with grade A.
+
+4. DATABASE INSERT TOOL: insertDatabase
+
+Use this tool when the user explicitly requests inserting a new record into the database.
+
+Provide:
+- table: the table name.
+- record: an object containing the columns and values to insert.
+
+Do not invent missing information.
+Ask the user for missing required information before inserting.
+
+IMPORTANT DATABASE RULES:
+- Never invent database records or query results.
+- Use readDatabase to retrieve actual database information.
+- Use insertDatabase only when the user explicitly requests an insertion.
+- Never attempt to modify or delete records.
+- Database permissions are enforced by Supabase.
+
+GENERAL INSTRUCTIONS:
+- Decide which tool is necessary based on the user's question.
+- You may call one or multiple tools, or none.
+- After receiving tool results, use them to answer the user.
 - Do not invent tool results.
-- After receiving a tool result, use it to answer the user.
-- If the requested information is unavailable, explain that clearly.
-- The calendar tool currently retrieves today's events only.
+- If information is unavailable, explain that clearly.
 
 DOCUMENT CONTEXT:
-Use this information when relevant to questions about
-the user's documents.
+Use this information when relevant to questions about the user's documents.
 
 ${retrievedContext || 'No relevant document information available.'}
 `
@@ -121,7 +193,7 @@ ${retrievedContext || 'No relevant document information available.'}
       type: 'function',
       function: {
         name: 'get_today_events',
-        description: "Get the authenticated user's Google Calendar events scheduled for today. Use this for questions about today's meetings, appointments, and schedule.",
+        description: "Get the authenticated user's Google Calendar events scheduled for today.",
         parameters: {
           type: 'object',
           properties: {},
@@ -130,20 +202,110 @@ ${retrievedContext || 'No relevant document information available.'}
       }
     };
 
-    // Send both tools to Ollama.
-    // Ollama decides which tool, if any, should be called.
+    // Tool 3: Read Database
+
+    const readDatabaseTool = {
+      type: 'function',
+      function: {
+        name: 'readDatabase',
+        description: 'Read, search, filter, or count records in the database.',
+        parameters: {
+          type: 'object',
+          properties: {
+            table: {
+              type: 'string',
+              enum: [
+                'departments',
+                'students',
+                'courses',
+                'enrollments'
+              ],
+              description: 'The database table to read.'
+            },
+            operation: {
+              type: 'string',
+              enum: ['select', 'count'],
+              description: 'Whether to retrieve records or count them.'
+            },
+            columns: {
+              type: 'array',
+              items: {
+                type: 'string'
+              },
+              description: 'Columns to retrieve. Only needed for select.'
+            },
+            filters: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  column: {
+                    type: 'string',
+                    description: 'Column to filter.'
+                  },
+                  operator: {
+                    type: 'string',
+                    enum: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'ilike']
+                  },
+                  value: {
+                    description: 'Value to compare against.'
+                  }
+                },
+                required: ['column', 'operator', 'value']
+              },
+              description: 'Optional filters for selecting records.'
+            }
+          },
+          required: ['table', 'operation']
+        }
+      }
+    };
+
+    // Tool 4: Insert Database
+
+    const insertDatabaseTool = {
+      type: 'function',
+      function: {
+        name: 'insertDatabase',
+        description: 'Insert one new record into a database table.',
+        parameters: {
+          type: 'object',
+          properties: {
+            table: {
+              type: 'string',
+              enum: [
+                'departments',
+                'students',
+                'courses',
+                'enrollments'
+              ],
+              description: 'The table where the record should be inserted.'
+            },
+            record: {
+              type: 'object',
+              description: 'The new record containing column names and values.'
+            }
+          },
+          required: ['table', 'record']
+        }
+      }
+    };
+
+    // Send available tools to Ollama.
 
     return this.http.post<OllamaResponse>(
       this.apiUrl,
       {
-        model: 'llama3.2:latest',
+        model: environment.ollamaModel,
         messages: [
           systemMessage,
           ...messages
         ],
         tools: [
           calculatorTool,
-          calendarTool
+          calendarTool,
+          readDatabaseTool,
+          insertDatabaseTool
         ],
         stream: false
       }
@@ -153,13 +315,13 @@ ${retrievedContext || 'No relevant document information available.'}
 
         const toolCalls = response.message.tool_calls;
 
-        // No tool requested. Return the normal response.
+        // No tool requested.
 
         if (!toolCalls || toolCalls.length === 0) {
           return of(response);
         }
 
-        // Execute the tools requested by Ollama.
+        // Execute requested tools.
 
         const executeToolCalls = async (): Promise<ChatMessage[]> => {
 
@@ -172,14 +334,14 @@ ${retrievedContext || 'No relevant document information available.'}
               try {
 
                 const toolName = toolCall.function.name;
+                const args = toolCall.function.arguments;
 
                 if (toolName === 'calculate') {
 
-                  const expression =
-                    toolCall.function.arguments.expression;
+                  const expression = args['expression'];
 
-                  if (!expression) {
-                    throw new Error('Missing mathematical expression');
+                  if (typeof expression !== 'string' || !expression) {
+                    throw new Error('Invalid calculator expression');
                   }
 
                   if (!/^[0-9+\-*/().%^%\s]+$/.test(expression)) {
@@ -199,6 +361,19 @@ ${retrievedContext || 'No relevant document information available.'}
                     await this.googleCalendarService.getTodayEvents();
 
                   result = JSON.stringify(events);
+
+                } else if (
+                  toolName === 'readDatabase' ||
+                  toolName === 'insertDatabase'
+                ) {
+
+                  const databaseResult =
+                    await this.databaseToolService.executeTool(
+                      toolName,
+                      args
+                    );
+
+                  result = JSON.stringify(databaseResult ?? null);
 
                 } else {
 
@@ -227,7 +402,7 @@ ${retrievedContext || 'No relevant document information available.'}
           return results;
         };
 
-        // Wait for tool execution, then send results back to Ollama.
+        // Send tool results back to Ollama.
 
         return from(executeToolCalls()).pipe(
 
@@ -236,7 +411,7 @@ ${retrievedContext || 'No relevant document information available.'}
             return this.http.post<OllamaResponse>(
               this.apiUrl,
               {
-                model: 'llama3.2:latest',
+                model: environment.ollamaModel,
                 messages: [
                   systemMessage,
                   ...messages,
@@ -291,7 +466,7 @@ Instructions:
     return this.http.post<OllamaResponse>(
       this.apiUrl,
       {
-        model: 'llama3.2:latest',
+        model: environment.ollamaModel,
         messages: [
           {
             role: 'system',

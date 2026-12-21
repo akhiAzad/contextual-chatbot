@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { SUPABASE_CONFIG } from '../config/supabase.config';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -11,9 +11,9 @@ export class SupabaseService {
 
   constructor() {
     this.supabase = createClient(
-      SUPABASE_CONFIG.url,
-      SUPABASE_CONFIG.publishableKey
-    );
+  environment.supabaseUrl,
+  environment.supabaseKey
+);
   }
 
   async signUp(email: string, password: string) {

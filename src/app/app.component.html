@@ -76,9 +76,9 @@
         ☰
       </button>
 
-      <span class="model-name">
-        llama3.2:latest
-      </span>
+      <!-- <span class="model-name">
+        
+      </span> -->
 
       <button
         type="button"
@@ -145,7 +145,7 @@
           <div class="message-wrapper">
 
             <div class="message-sender">
-              {{ message.role === 'user' ? 'User' : 'llama3.2:latest ' }}
+              {{ message.role === 'user' ? 'User' : 'AI Assistant ' }}
             </div>
 
             <div
@@ -179,7 +179,7 @@
           class="loading"
           *ngIf="isLoading">
           <span class="spinner"></span>
-          <span>llama3.2:latest is thinking...</span>
+          <span>gpt-oss:20b is thinking...</span>
         </div>
 
         <div
