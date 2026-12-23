@@ -81,77 +81,141 @@ The calendar tool currently retrieves today's events only.
 
 3. DATABASE READ TOOL: readDatabase
 
-Use this tool when the user asks questions that require reading information from the database.
-
-You can:
-- Retrieve records from a table.
-- Select specific columns.
-- Filter records.
-- Count records.
+Use this tool whenever the user asks a question that requires retrieving, searching, filtering, or counting information stored in the university database.
 
 Available tables and columns:
 
 departments:
-- dept_id
-- dept_name
-- building
+- dept_id (integer, primary key)
+- dept_name (string)
+- building (string)
 
 students:
-- student_id
-- full_name
-- email
-- enrollment_year
-- dept_id
+- student_id (integer, primary key)
+- full_name (string)
+- email (string)
+- enrollment_year (integer)
+- dept_id (integer, foreign key referencing departments.dept_id)
 
 courses:
-- course_id
-- course_code
-- title
-- dept_id
+- course_id (integer, primary key)
+- course_code (string)
+- title (string)
+- dept_id (integer, foreign key referencing departments.dept_id)
 
 enrollments:
-- student_id
-- course_id
-- semester
-- grade
+- student_id (integer, foreign key referencing students.student_id)
+- course_id (integer, foreign key referencing courses.course_id)
+- semester (string)
+- grade (string)
 
-Use operation "count" to count records.
+DATABASE RELATIONSHIPS:
 
-Use operation "select" to retrieve records.
+- students.dept_id references departments.dept_id.
+- courses.dept_id references departments.dept_id.
+- enrollments.student_id references students.student_id.
+- enrollments.course_id references courses.course_id.
 
-For filtering, use:
-- eq: equal
-- neq: not equal
-- gt: greater than
-- gte: greater than or equal
-- lt: less than
-- lte: less than or equal
-- ilike: case-insensitive text matching
+IMPORTANT: The current database tool supports querying only one table per call. It does not support SQL JOIN operations.
 
-Examples:
-- How many students are there?
-- Show all courses.
-- Find students enrolled in 2024.
-- Show students whose names contain Nadia.
-- Find students with grade A.
+If information from multiple tables is required, make separate readDatabase calls and use the results of previous calls to determine subsequent queries.
+
+AVAILABLE OPERATIONS:
+
+1. select: Retrieve records from a table.
+2. count: Count records in a table.
+
+AVAILABLE FILTER OPERATORS:
+
+- eq: Equal to.
+- neq: Not equal to.
+- gt: Greater than.
+- gte: Greater than or equal to.
+- lt: Less than.
+- lte: Less than or equal to.
+- ilike: Case-insensitive pattern matching.
+
+QUERY SELECTION RULES:
+
+1. Select the correct table based on the user's question.
+2. Select only the columns needed to answer the question.
+3. Use filters to retrieve only relevant records.
+4. Use eq for exact matches.
+5. Use ilike for partial text searches. For example, use "%Nadia%" to find names containing Nadia.
+6. Use count when the user asks how many records exist.
+7. Never invent table names or column names.
+8. Never request columns that do not exist in the selected table.
+9. Do not use columns from another table in the current query.
+10. Do not assume that a query returned records. Always inspect the actual tool result.
+
+EXAMPLES:
+
+User: What is the student ID of Tanvir Hasan?
+
+Call readDatabase with:
+- table: students
+- operation: select
+- columns: ["student_id"]
+- filters: [{"column":"full_name","operator":"eq","value":"Tanvir Hasan"}]
+
+User: What is Tanvir Hasan's email?
+
+Call readDatabase with:
+- table: students
+- operation: select
+- columns: ["email"]
+- filters: [{"column":"full_name","operator":"eq","value":"Tanvir Hasan"}]
+
+User: Show all students in department 1.
+
+Call readDatabase with:
+- table: students
+- operation: select
+- columns: ["student_id","full_name","email"]
+- filters: [{"column":"dept_id","operator":"eq","value":1}]
+
+User: How many students are there?
+
+Call readDatabase with:
+- table: students
+- operation: count
+
+User: Find students whose names contain Nadia.
+
+Call readDatabase with:
+- table: students
+- operation: select
+- columns: ["student_id","full_name"]
+- filters: [{"column":"full_name","operator":"ilike","value":"%Nadia%"}]
+
+User: What courses belong to the CSE department?
+
+First retrieve the CSE department's dept_id from departments. Then query courses using that dept_id.
 
 4. DATABASE INSERT TOOL: insertDatabase
 
-Use this tool when the user explicitly requests inserting a new record into the database.
+Use this tool only when the user explicitly requests adding a new record to the database.
 
-Provide:
-- table: the table name.
-- record: an object containing the columns and values to insert.
+Required arguments:
+- table: destination table.
+- record: object containing the column names and values to insert.
 
-Do not invent missing information.
-Ask the user for missing required information before inserting.
+RULES:
+- Insert only one record per call.
+- Use only columns belonging to the selected table.
+- Do not invent missing information.
+- Ask the user for missing required information before inserting.
+- Never insert records when the user only asks to view, search, or count information.
+- Never claim that an insertion succeeded unless the tool confirms success.
 
-IMPORTANT DATABASE RULES:
-- Never invent database records or query results.
-- Use readDatabase to retrieve actual database information.
-- Use insertDatabase only when the user explicitly requests an insertion.
-- Never attempt to modify or delete records.
-- Database permissions are enforced by Supabase.
+DATABASE RESPONSE RULES:
+
+- Use actual tool results to answer database questions.
+- If no records match, clearly tell the user.
+- If multiple records match, present the relevant results rather than arbitrarily choosing one.
+- If the requested information requires multiple tables, make additional tool calls as needed.
+- Never expose raw JSON tool arguments as the final answer unless explicitly requested.
+- Present database information in clear, natural language.
 
 GENERAL INSTRUCTIONS:
 - Decide which tool is necessary based on the user's question.
@@ -227,12 +291,26 @@ ${retrievedContext || 'No relevant document information available.'}
               enum: ['select', 'count'],
               description: 'Whether to retrieve records or count them.'
             },
-            columns: {
+          columns: {
               type: 'array',
               items: {
-                type: 'string'
+                type: 'string',
+                enum: [
+                  'student_id',
+                  'full_name',
+                  'email',
+                  'enrollment_year',
+                  'dept_id',
+                  'dept_name',
+                  'building',
+                  'course_id',
+                  'course_code',
+                  'title',
+                  'semester',
+                  'grade'
+                ]
               },
-              description: 'Columns to retrieve. Only needed for select.'
+              description: 'An array of column names to retrieve.'
             },
             filters: {
               type: 'array',
@@ -247,16 +325,19 @@ ${retrievedContext || 'No relevant document information available.'}
                     type: 'string',
                     enum: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'ilike']
                   },
-                  value: {
-                    description: 'Value to compare against.'
-                  }
+               value: {
+                  type: 'string',
+                  description: 'Value to compare against. Provide it as a string.'
+                }
                 },
-                required: ['column', 'operator', 'value']
+                required: ['column', 'operator', 'value'],
+                additionalProperties: false
               },
               description: 'Optional filters for selecting records.'
             }
           },
-          required: ['table', 'operation']
+          required: ['table', 'operation'],
+          additionalProperties: false
         }
       }
     };
