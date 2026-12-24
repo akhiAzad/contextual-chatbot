@@ -1,10 +1,9 @@
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "http://localhost:4200",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
 
@@ -23,6 +22,37 @@ Deno.serve(async (req) => {
 
   if (req.method !== "POST") {
     return send({ error: "Method not allowed" }, 405);
+  }
+
+  // Get the requested date range
+  let body;
+
+  try {
+    body = await req.json();
+  } catch {
+    return send({ error: "Invalid request body" }, 400);
+  }
+
+  const timeMin = body.timeMin;
+  const timeMax = body.timeMax;
+
+  // Validate the date range
+  if (
+    typeof timeMin !== "string" ||
+    typeof timeMax !== "string"
+  ) {
+    return send({ error: "Invalid date range" }, 400);
+  }
+
+  const start = new Date(timeMin);
+  const end = new Date(timeMax);
+
+  if (
+    isNaN(start.getTime()) ||
+    isNaN(end.getTime()) ||
+    start >= end
+  ) {
+    return send({ error: "Invalid date range" }, 400);
   }
 
   // Identify the logged-in user
@@ -114,18 +144,7 @@ Deno.serve(async (req) => {
     return send({ error: "Google authentication failed" }, 400);
   }
 
-  // Calculate today's date in Bangladesh time
-  const dhakaNow = new Date(Date.now() + 6 * 60 * 60 * 1000);
-
-  const start = new Date(Date.UTC(
-    dhakaNow.getUTCFullYear(),
-    dhakaNow.getUTCMonth(),
-    dhakaNow.getUTCDate()
-  ) - 6 * 60 * 60 * 1000);
-
-  const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
-
-  // Retrieve today's events
+  // Retrieve events within the requested date range
   const eventsResponse = await fetch(
     "https://www.googleapis.com/calendar/v3/calendars/primary/events?" +
     new URLSearchParams({

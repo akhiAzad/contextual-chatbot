@@ -1,5 +1,3 @@
-/* https://chatgpt.com/share/6b193152-e26c-83ee-b675-f7f7616eff57 */
-
 
 /* GLOBAL */
 :host {
@@ -154,8 +152,18 @@ button {
   overflow: hidden;
 }
 
+/* RIGHT COLUMN: header above chat */
+.content-column {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 /* TOP BAR */
 .topbar {
+  border-bottom: 1px solid #eeeeee;
   width: 100%;
   height: 64px;
   min-height: 64px;
@@ -180,6 +188,111 @@ button {
   border: none;
   color: #333333;
   font-size: 24px;
+}
+
+/* TOP BAR ACTIONS */
+.topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* CONNECT GOOGLE CALENDAR */
+.calendar-connect-btn {
+  padding: 9px 17px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.calendar-connect-btn:hover {
+  background: #1d4ed8;
+}
+
+/* CONNECTED STATUS */
+.calendar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* LOGOUT */
+.logout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 17px;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.35);
+  border: 1px solid #dc2626;
+  border-radius: 8px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.logout-btn:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.logout-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.status-check {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 12px;
+}
+
+/* CONNECTION MESSAGE */
+.toast {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 15;
+  max-width: min(360px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #86efac;
+  border-radius: 10px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 14px;
+}
+
+.toast-error {
+  border-color: #fecaca;
+  background: #fff1f1;
+  color: #b91c1c;
+}
+
+.toast button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
 }
 
 /* WELCOME SCREEN */
@@ -387,36 +500,6 @@ button {
   }
 }
 
-/* ERROR */
-.error {
-  margin: 10px 0;
-  padding: 12px 15px;
-  background: #fff1f1;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
-  color: #dc2626;
-  font-size: 13px;
-}
-
-.logout-btn {
-  margin-left: auto;
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  background: transparent;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.logout-btn:hover {
-  background: #f0f0f0;
-}
-
-.logout-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 /* BOTTOM INPUT */
 .bottom-input-area {
   width: 100%;
@@ -432,6 +515,17 @@ button {
   color: #999999;
   font-size: 11px;
   text-align: center;
+}
+
+/* ERROR */
+.error {
+  margin: 10px 0;
+  padding: 12px 15px;
+  background: #fff1f1;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #dc2626;
+  font-size: 13px;
 }
 
 /* SCROLLBARS */
@@ -496,6 +590,21 @@ button {
     height: 60px;
     min-height: 60px;
     padding: 0 16px;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .calendar-connect-btn,
+  .logout-btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .calendar-status {
+    padding: 7px 10px;
+    font-size: 12px;
   }
 
   .welcome-screen {
@@ -569,4 +678,3 @@ button {
     padding: 8px 10px;
   }
 }
-

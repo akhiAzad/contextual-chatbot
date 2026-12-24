@@ -41,6 +41,29 @@ export class ChatService {
     private databaseToolService: DatabaseToolService
   ) {}
 
+  // GET CURRENT DATE AND TIME IN DHAKA
+
+  getCurrentDhakaDateTime(): string {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Dhaka',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(new Date());
+
+    const values: Record<string, string> = {};
+
+    parts.forEach(part => {
+      values[part.type] = part.value;
+    });
+
+    return `${values['year']}-${values['month']}-${values['day']}T${values['hour']}:${values['minute']}:${values['second']}+06:00`;
+  }
+
   sendMessage(
     messages: ChatMessage[],
     retrievedContext: string = ''
@@ -50,6 +73,11 @@ export class ChatService {
       role: 'system',
       content: `
 You are a helpful AI assistant.
+
+CURRENT DATE AND TIME:
+${this.getCurrentDhakaDateTime()}
+
+Timezone: Asia/Dhaka (UTC+06:00).
 
 You have access to the following tools.
 
@@ -65,23 +93,39 @@ Examples:
 
 Do not use it for factual questions or general explanations.
 
-2. GOOGLE CALENDAR TOOL: get_today_events
+2. GOOGLE CALENDAR TOOL: get_calendar_events
 
-Use this tool when the user asks about their Google Calendar events scheduled for TODAY.
+Use this tool whenever the user asks about their Google Calendar events,
+meetings, appointments, or schedule.
 
 Examples:
 - What meetings do I have today?
 - What is my next event today?
-- Do I have any appointments today?
-- Show me today's calendar events.
+- Do I have any appointments tomorrow?
+- Show me my schedule for this week.
+- Do I have any meetings next Monday?
+- Show my events between December 25 and December 30.
 
-Do not use this tool for unrelated questions.
+DATE AND TIME RULES:
 
-The calendar tool currently retrieves today's events only.
+1. Use Asia/Dhaka (UTC+06:00) as the user's timezone.
+2. Interpret relative dates such as today, tomorrow, and next week
+   using the current date and time provided above.
+3. Always provide timeMin and timeMax in ISO 8601 format
+   with the correct timezone offset (+06:00).
+4. timeMin is inclusive.
+5. timeMax is exclusive.
+6. For a full-day request, use midnight as the start and midnight
+   of the following day as the end.
+7. For a date range, include the entire requested range.
+8. Never invent calendar events.
+9. Use the actual returned tool results to answer calendar questions.
+10. Do not call this tool for unrelated questions.
 
 3. DATABASE READ TOOL: readDatabase
 
-Use this tool whenever the user asks a question that requires retrieving, searching, filtering, or counting information stored in the university database.
+Use this tool whenever the user asks a question that requires retrieving,
+searching, filtering, or counting information stored in the university database.
 
 Available tables and columns:
 
@@ -116,9 +160,11 @@ DATABASE RELATIONSHIPS:
 - enrollments.student_id references students.student_id.
 - enrollments.course_id references courses.course_id.
 
-IMPORTANT: The current database tool supports querying only one table per call. It does not support SQL JOIN operations.
+IMPORTANT: The current database tool supports querying only one table per call.
+It does not support SQL JOIN operations.
 
-If information from multiple tables is required, make separate readDatabase calls and use the results of previous calls to determine subsequent queries.
+If information from multiple tables is required, make separate readDatabase calls
+and use the results of previous calls to determine subsequent queries.
 
 AVAILABLE OPERATIONS:
 
@@ -141,12 +187,13 @@ QUERY SELECTION RULES:
 2. Select only the columns needed to answer the question.
 3. Use filters to retrieve only relevant records.
 4. Use eq for exact matches.
-5. Use ilike for partial text searches. For example, use "%Nadia%" to find names containing Nadia.
+5. Use ilike for partial text searches. For example, use "%Nadia%"
+   to find names containing Nadia.
 6. Use count when the user asks how many records exist.
 7. Never invent table names or column names.
 8. Never request columns that do not exist in the selected table.
 9. Do not use columns from another table in the current query.
-10. Do not assume that a query returned records. Always inspect the actual tool result.
+10. Always inspect the actual tool result.
 
 EXAMPLES:
 
@@ -190,17 +237,19 @@ Call readDatabase with:
 
 User: What courses belong to the CSE department?
 
-First retrieve the CSE department's dept_id from departments. Then query courses using that dept_id.
+First retrieve the CSE department's dept_id from departments.
+Then query courses using that dept_id.
 
 4. DATABASE INSERT TOOL: insertDatabase
 
-Use this tool only when the user explicitly requests adding a new record to the database.
+Use this tool only when the user explicitly requests adding a new record.
 
 Required arguments:
 - table: destination table.
 - record: object containing the column names and values to insert.
 
 RULES:
+
 - Insert only one record per call.
 - Use only columns belonging to the selected table.
 - Do not invent missing information.
@@ -218,6 +267,7 @@ DATABASE RESPONSE RULES:
 - Present database information in clear, natural language.
 
 GENERAL INSTRUCTIONS:
+
 - Decide which tool is necessary based on the user's question.
 - You may call one or multiple tools, or none.
 - After receiving tool results, use them to answer the user.
@@ -225,13 +275,14 @@ GENERAL INSTRUCTIONS:
 - If information is unavailable, explain that clearly.
 
 DOCUMENT CONTEXT:
+
 Use this information when relevant to questions about the user's documents.
 
 ${retrievedContext || 'No relevant document information available.'}
 `
     };
 
-    // Tool 1: Calculator
+    // TOOL 1: CALCULATOR
 
     const calculatorTool = {
       type: 'function',
@@ -251,22 +302,31 @@ ${retrievedContext || 'No relevant document information available.'}
       }
     };
 
-    // Tool 2: Google Calendar
+    // TOOL 2: GOOGLE CALENDAR
 
     const calendarTool = {
       type: 'function',
       function: {
-        name: 'get_today_events',
-        description: "Get the authenticated user's Google Calendar events scheduled for today.",
+        name: 'get_calendar_events',
+        description: 'Retrieve Google Calendar events for a specific date and time range. Use Asia/Dhaka timezone.',
         parameters: {
           type: 'object',
-          properties: {},
-          required: []
+          properties: {
+            timeMin: {
+              type: 'string',
+              description: 'Start of the requested date range in ISO 8601 format, including the +06:00 timezone offset.'
+            },
+            timeMax: {
+              type: 'string',
+              description: 'End of the requested date range in ISO 8601 format, including the +06:00 timezone offset. This boundary is exclusive.'
+            }
+          },
+          required: ['timeMin', 'timeMax']
         }
       }
     };
 
-    // Tool 3: Read Database
+    // TOOL 3: READ DATABASE
 
     const readDatabaseTool = {
       type: 'function',
@@ -291,7 +351,7 @@ ${retrievedContext || 'No relevant document information available.'}
               enum: ['select', 'count'],
               description: 'Whether to retrieve records or count them.'
             },
-          columns: {
+            columns: {
               type: 'array',
               items: {
                 type: 'string',
@@ -325,10 +385,10 @@ ${retrievedContext || 'No relevant document information available.'}
                     type: 'string',
                     enum: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'ilike']
                   },
-               value: {
-                  type: 'string',
-                  description: 'Value to compare against. Provide it as a string.'
-                }
+                  value: {
+                    type: 'string',
+                    description: 'Value to compare against. Provide it as a string.'
+                  }
                 },
                 required: ['column', 'operator', 'value'],
                 additionalProperties: false
@@ -342,13 +402,13 @@ ${retrievedContext || 'No relevant document information available.'}
       }
     };
 
-    // Tool 4: Insert Database
+    // TOOL 4: INSERT DATABASE
 
     const insertDatabaseTool = {
       type: 'function',
       function: {
-        name: 'insertDatabase',
-        description: 'Insert one new record into a database table.',
+        name: '',
+        description: 'InseinsertDatabasert one new record into a database table.',
         parameters: {
           type: 'object',
           properties: {
@@ -372,7 +432,7 @@ ${retrievedContext || 'No relevant document information available.'}
       }
     };
 
-    // Send available tools to Ollama.
+    // SEND AVAILABLE TOOLS TO OLLAMA
 
     return this.http.post<OllamaResponse>(
       this.apiUrl,
@@ -396,13 +456,13 @@ ${retrievedContext || 'No relevant document information available.'}
 
         const toolCalls = response.message.tool_calls;
 
-        // No tool requested.
+        // NO TOOL REQUESTED
 
         if (!toolCalls || toolCalls.length === 0) {
           return of(response);
         }
 
-        // Execute requested tools.
+        // EXECUTE REQUESTED TOOLS
 
         const executeToolCalls = async (): Promise<ChatMessage[]> => {
 
@@ -436,10 +496,34 @@ ${retrievedContext || 'No relevant document information available.'}
 
                   result = String(answer);
 
-                } else if (toolName === 'get_today_events') {
+                } else if (toolName === 'get_calendar_events') {
+
+                  const timeMin = args['timeMin'];
+                  const timeMax = args['timeMax'];
+
+                  if (
+                    typeof timeMin !== 'string' ||
+                    typeof timeMax !== 'string'
+                  ) {
+                    throw new Error('Invalid calendar date range');
+                  }
+
+                  const start = new Date(timeMin);
+                  const end = new Date(timeMax);
+
+                  if (
+                    isNaN(start.getTime()) ||
+                    isNaN(end.getTime()) ||
+                    start >= end
+                  ) {
+                    throw new Error('Invalid calendar date range');
+                  }
 
                   const events =
-                    await this.googleCalendarService.getTodayEvents();
+                    await this.googleCalendarService.getCalendarEvents(
+                      timeMin,
+                      timeMax
+                    );
 
                   result = JSON.stringify(events);
 
@@ -483,7 +567,7 @@ ${retrievedContext || 'No relevant document information available.'}
           return results;
         };
 
-        // Send tool results back to Ollama.
+        // SEND TOOL RESULTS BACK TO OLLAMA
 
         return from(executeToolCalls()).pipe(
 

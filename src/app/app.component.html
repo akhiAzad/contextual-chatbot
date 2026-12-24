@@ -61,42 +61,52 @@
     </div>
 
   </aside>
+<div class="content-column">
 
-  <!-- MAIN CONTENT -->
-  <main class="main-content">
+<header class="topbar">
 
-    <!-- TOP BAR -->
-    <header class="topbar">
+  <button
+    type="button"
+    class="menu-btn"
+    aria-label="Toggle sidebar"
+    (click)="sidebarOpen = !sidebarOpen">
+    ☰
+  </button>
 
-      <button
-        type="button"
-        class="menu-btn"
-        aria-label="Toggle sidebar"
-        (click)="sidebarOpen = !sidebarOpen">
-        ☰
-      </button>
+  <div class="topbar-actions">
 
-      <!-- <span class="model-name">
-        
-      </span> -->
+    <button
+      *ngIf="!isGoogleCalendarConnected"
+      type="button"
+      class="calendar-connect-btn"
+      (click)="connectGoogleCalendar()">
+      Connect Google Calendar
+    </button>
 
-      <button
-        type="button"
-        class="logout-btn"
-        (click)="connectGoogleCalendar()">
-        Connect Google Calendar
-      </button>
+    <span
+      *ngIf="isGoogleCalendarConnected"
+      class="calendar-status"
+      title="The assistant can now read your calendar events">
+      <span class="status-check" aria-hidden="true">✓</span>
+      Calendar connected
+    </span>
 
-      <button
-        type="button"
-        class="logout-btn"
-        (click)="logout()"
-        [disabled]="isLoggingOut">
-        {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
-      </button>
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="logout()"
+      [disabled]="isLoggingOut">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+      </svg>
+      {{ isLoggingOut ? 'Logging out...' : 'Logout' }}
+    </button>
 
-    </header>
+  </div>
 
+</header>
+
+<main class="main-content">
     <!-- WELCOME SCREEN -->
     <div
       class="welcome-screen"
@@ -179,7 +189,7 @@
           class="loading"
           *ngIf="isLoading">
           <span class="spinner"></span>
-          <span>gpt-oss:20b is thinking...</span>
+          <span>AI is thinking...</span>
         </div>
 
         <div
@@ -226,6 +236,17 @@
     </ng-container>
 
   </main>
+
+  </div>
+
+  <div
+    *ngIf="calendarNotice"
+    class="toast"
+    [class.toast-error]="calendarNotice.type === 'error'"
+    role="status">
+    <span>{{ calendarNotice.text }}</span>
+    <button type="button" aria-label="Dismiss" (click)="calendarNotice = null">×</button>
+  </div>
 
 </div>
 

@@ -46,6 +46,8 @@ export class AppComponent implements AfterViewChecked, OnInit {
   sidebarOpen = false;
   isAuthenticated = false;
   isLoggingOut = false;
+  isGoogleCalendarConnected = false;
+  calendarNotice: { type: 'success' | 'error'; text: string } | null = null;
 
   private readonly RECENT_MESSAGES = 10;
   private readonly SUMMARY_BATCH_SIZE = 8;
@@ -62,32 +64,66 @@ export class AppComponent implements AfterViewChecked, OnInit {
     private googleCalendarService: GoogleCalendarService
   ) {}
 
-  async ngOnInit(): Promise<void> {
+async ngOnInit(): Promise<void> {
 
-    const { data } = await this.supabaseService.supabase.auth.getSession();
+  const { data } =
+    await this.supabaseService.supabase.auth.getSession();
 
-    this.isAuthenticated = !!data.session;
+  this.isAuthenticated = !!data.session;
 
-    if (data.session) {
-      await this.loadConversations();
-    }
-
-    this.supabaseService.supabase.auth.onAuthStateChange(
-      (event, session) => {
-
-        this.isAuthenticated = !!session;
-
-        if (event === 'SIGNED_IN' && session) {
-          void this.loadConversations();
-        }
-
-        if (event === 'SIGNED_OUT') {
-          this.conversations = [];
-          this.activeChatId = null;
-        }
-      }
-    );
+  if (data.session) {
+    await this.checkGoogleCalendarStatus();
+    await this.loadConversations();
   }
+
+  // Check whether Google redirected back after OAuth
+  const params = new URLSearchParams(window.location.search);
+  const calendarStatus = params.get('calendar');
+
+  if (calendarStatus === 'connected') {
+    await this.checkGoogleCalendarStatus();
+    this.calendarNotice = this.isGoogleCalendarConnected
+      ? { type: 'success', text: 'Google Calendar connected. You can now ask about your events.' }
+      : { type: 'error', text: 'Google sign-in finished, but the connection could not be confirmed.' };
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  if (calendarStatus === 'error') {
+    this.calendarNotice = { type: 'error', text: 'Google Calendar connection failed. Please try again.' };
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  this.supabaseService.supabase.auth.onAuthStateChange(
+    (event, session) => {
+
+      this.isAuthenticated = !!session;
+
+      if (event === 'SIGNED_IN' && session) {
+        void this.loadConversations();
+        void this.checkGoogleCalendarStatus();
+      }
+
+      if (event === 'SIGNED_OUT') {
+        this.conversations = [];
+        this.activeChatId = null;
+        this.isGoogleCalendarConnected = false;
+        this.calendarNotice = null;
+      }
+    }
+  );
+}
+
+async checkGoogleCalendarStatus(): Promise<void> {
+
+  try {
+    this.isGoogleCalendarConnected =
+      await this.googleCalendarService.isGoogleCalendarConnected();
+
+  } catch (error) {
+    console.error('Could not check Google Calendar status:', error);
+    this.isGoogleCalendarConnected = false;
+  }
+}
 
   ngAfterViewChecked(): void {
 
@@ -255,7 +291,7 @@ export class AppComponent implements AfterViewChecked, OnInit {
         count
       );
 
-      console.log('Memory updated. Summarized messages:', count);
+      console.log('Memory updated. Suiarized messages:', count);
     }
   }
 
@@ -314,69 +350,19 @@ Prefer recent messages if information conflicts.
 
   // CONNECT GOOGLE CALENDAR
 
-  async connectGoogleCalendar(): Promise<void> {
+async connectGoogleCalendar(): Promise<void> {
 
-    try {
-      await this.googleCalendarService.connectGoogleCalendar();
+  try {
+    await this.googleCalendarService.connectGoogleCalendar();
 
-    } catch (error: any) {
-      console.error('Google Calendar connection failed:', error);
-      this.errorMessage = error.message || 'Could not connect Google Calendar.';
-    }
+  } catch (error: any) {
+    console.error('Google Calendar connection failed:', error);
+    this.calendarNotice = {
+      type: 'error',
+      text: 'Could not connect Google Calendar. Please try again.'
+    };
   }
-
-  // CHECK WHETHER THE USER IS ASKING ABOUT THEIR SCHEDULE
-
-  private isCalendarQuestion(text: string): boolean {
-
-    const keywords = [
-      'schedule',
-      'calendar',
-      'appointment',
-      'meeting',
-      'events',
-      'event',
-      'task',
-      'tasks',
-      'to-do',
-      'todo',
-      'what do i have today',
-      'what is on my calendar',
-      'what am i doing today',
-      'what are my plans today',
-      'what should i do today'
-    ];
-
-    const question = text.toLowerCase();
-
-    return keywords.some(keyword => question.includes(keyword));
-  }
-
-  // GET CALENDAR EVENTS AS CHATBOT CONTEXT
-
-  private async getCalendarContext(text: string): Promise<string> {
-
-    if (!this.isCalendarQuestion(text)) {
-      return '';
-    }
-
-    const events = await this.googleCalendarService.getTodayEvents();
-
-    if (!events || events.length === 0) {
-      return 'The user has no events scheduled for today.';
-    }
-
-    return 'The user has these Google Calendar events scheduled for today:\n' +
-      events.map((event: any) => {
-
-        const start = event.start?.dateTime || event.start?.date || 'Unknown time';
-        const end = event.end?.dateTime || event.end?.date || '';
-
-        return `- ${event.summary || 'Untitled event'}: ${start} to ${end}`;
-
-      }).join('\n');
-  }
-
+}
   // SEND MESSAGE
 
   async sendMessage(): Promise<void> {
